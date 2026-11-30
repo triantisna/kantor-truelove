@@ -13,30 +13,32 @@ const t = (name, fn) => {
   fn();
   n++;
 };
-t('jadwal pagi, laporan, belajar, libur', () => {
-  assert.equal(O.agentDoing('raka', 1, '07:57').label, 'radar tender…');
-  assert.equal(O.agentDoing('riska', 1, '07:32').activity, 'kerja');
-  assert.equal(O.agentDoing('esok', 1, '15:50').activity, 'laporan');
-  assert.equal(O.agentDoing('lita', 6, '21:00').activity, 'belajar');
-  assert.equal(O.agentDoing('raka', 1, '10:00').activity, 'siaga');
-  assert.equal(O.agentDoing('raka', 1, '23:00').activity, 'pulang');
-  assert.equal(O.agentDoing('raka', 6, '07:57').activity, 'pulang');
-  assert.equal(O.agentDoing('raka', 6, '07:57', true).activity, 'kerja');
+t('jadwal pagi, siang, laporan, belajar, libur', () => {
+  assert.equal(O.agentDoing('trian', 1, '08:30').label, 'review PRD & prioritas occasion…');
+  assert.equal(O.agentDoing('rivan', 1, '08:45').activity, 'kerja');
+  assert.equal(O.agentDoing('ricko', 1, '12:30').activity, 'kerja');
+  assert.equal(O.agentDoing('salsa', 1, '15:50').activity, 'laporan');
+  assert.equal(O.agentDoing('ricko', 6, '20:00').activity, 'kerja');
+  assert.equal(O.agentDoing('wibi', 6, '20:10').activity, 'belajar');
+  assert.equal(O.agentDoing('trian', 1, '10:30').activity, 'siaga');
+  assert.equal(O.agentDoing('trian', 1, '23:00').activity, 'pulang');
+  assert.equal(O.agentDoing('trian', 6, '08:30').activity, 'pulang');
+  assert.equal(O.agentDoing('trian', 6, '08:30', true).activity, 'kerja');
 });
 t('timelapse tiga babak, berulang', () => {
   assert.equal(O.LAPSE_SECONDS, 30);
-  assert.equal(O.lapseAt(0).time, '07:28');
+  assert.equal(O.lapseAt(0).time, '08:25');
   assert.equal(O.lapseAt(16).act, 1);
-  assert.equal(O.lapseAt(30).time, '07:28');
+  assert.equal(O.lapseAt(30).time, '08:25');
 });
 t('agen santai pergi dan kembali', () => {
   const seen = new Set();
-  for (let x = 0; x < 48; x += 0.5) seen.add(O.idleAt('raka', x).spot);
+  for (let x = 0; x < 48; x += 0.5) seen.add(O.idleAt('trian', x).spot);
   assert.ok(seen.has('meja') && seen.size >= 3);
 });
-t('meja dan Mission Board', () => {
-  const desks = O.officeDesks(1, '10:00');
-  assert.equal(desks.length, 6);
+t('meja 7 agen dan Mission Board', () => {
+  const desks = O.officeDesks(1, '10:30');
+  assert.equal(desks.length, 7);
   assert.ok(desks.every((d) => d.bubble));
   assert.ok(O.missionBoard(desks).items.length >= 4);
 });

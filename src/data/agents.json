@@ -1,0 +1,330 @@
+[
+  {
+    "key": "trian",
+    "nama": "Trian",
+    "tugas": "CEO & Product Strategist · 47 template (12 Premium) di 7 occasion (Anniversary, Love Letter, Birthday, Our Story, Apology, Date Invitation, Proposal) & konversi 5 paket",
+    "ruang": "keuangan",
+    "warna": "#3a86ff",
+    "x": 0.6,
+    "z": -0.2,
+    "peran": "manager",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "08:30",
+        "menit": 30,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "review PRD & prioritas occasion…"
+      },
+      {
+        "mulai": "20:00",
+        "menit": 90,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "riset 7 occasion & belajar malam…"
+      }
+    ]
+  },
+  {
+    "key": "rivan",
+    "nama": "Rivan",
+    "tugas": "Content Strategist · tren bucin 7 occasion, hook 3s, POV fitur interaktif (RSVP/Iya, demo & QR), caption & pinned comment",
+    "ruang": "studio",
+    "warna": "#ff6b6b",
+    "x": 3.4,
+    "z": -1.4,
+    "peran": "eksekutor",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "08:42",
+        "menit": 35,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "riset 7 occasion & hook POV interaktif…"
+      },
+      {
+        "mulai": "20:00",
+        "menit": 90,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "riset 7 occasion & belajar malam…"
+      }
+    ]
+  },
+  {
+    "key": "salsa",
+    "nama": "Emed",
+    "tugas": "Creative Director · storyboard POV HP fitur interaktif (amplop, stempel SAH, RSVP), live demo, lighting & sound viral",
+    "ruang": "studio",
+    "warna": "#ff8fab",
+    "x": 5.4,
+    "z": -1.4,
+    "peran": "eksekutor",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "08:58",
+        "menit": 35,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "storyboard POV HP demo & stempel SAH…"
+      },
+      {
+        "mulai": "20:00",
+        "menit": 90,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "riset 7 occasion & belajar malam…"
+      }
+    ]
+  },
+  {
+    "key": "ricko",
+    "nama": "Ricko",
+    "tugas": "Scheduler & Growth Analyst · slot 12.30/20.00 WIB, retention konten POV interaktif & CTR ke Landing Page /explore",
+    "ruang": "studio",
+    "warna": "#f4a261",
+    "x": 4.4,
+    "z": 1.1,
+    "peran": "eksekutor",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "09:12",
+        "menit": 30,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "cek retention POV & CTR /explore…"
+      },
+      {
+        "mulai": "12:15",
+        "menit": 30,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "posting POV interaktif 12.30 WIB…"
+      },
+      {
+        "mulai": "19:55",
+        "menit": 25,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "kerja",
+        "label": "posting 20.00 WIB & pantau CTR…"
+      },
+      {
+        "mulai": "20:20",
+        "menit": 70,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "evaluasi retention & belajar malam…"
+      }
+    ]
+  },
+  {
+    "key": "ray",
+    "nama": "Agung",
+    "tugas": "Template Architect & UI/UX · konsep anti-duplikat (47 template), palet, Opening Screen audio & alur 2-state Framer Motion mobile-first",
+    "ruang": "bizdev",
+    "warna": "#9b5de5",
+    "x": -5.2,
+    "z": -1.4,
+    "peran": "eksekutor",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "08:50",
+        "menit": 35,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "desain 2-state & Opening Screen audio…"
+      },
+      {
+        "mulai": "20:00",
+        "menit": 90,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "riset 7 occasion & belajar malam…"
+      }
+    ]
+  },
+  {
+    "key": "wibi",
+    "nama": "Wibi",
+    "tugas": "Frontend & Schema Engineer · Next.js 15/React 19, Custom CSS (scoped) & Framer Motion, schema.json camelCase, <FloatingMusicPlayer />, saveWebsiteResponse & PageSpeed >90",
+    "ruang": "bizdev",
+    "warna": "#3a86ff",
+    "x": -3.2,
+    "z": -1.4,
+    "peran": "eksekutor",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "09:05",
+        "menit": 35,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "rakit Custom CSS, schema & audio…"
+      },
+      {
+        "mulai": "20:00",
+        "menit": 90,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "riset 7 occasion & belajar malam…"
+      }
+    ]
+  },
+  {
+    "key": "arga",
+    "nama": "Arga",
+    "tugas": "Customer Success & Order Ops · balasan WA 5 paket resmi & add-on Premium, panduan aset schema.json, SOP cek link & Reset Jawaban Penerima",
+    "ruang": "bizdev",
+    "warna": "#2a9d8f",
+    "x": -4.2,
+    "z": 1.2,
+    "peran": "eksekutor",
+    "bawaan": true,
+    "jadwal": [
+      {
+        "mulai": "08:35",
+        "menit": 35,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "draf WA 5 paket & SOP cek link…"
+      },
+      {
+        "mulai": "12:20",
+        "menit": 30,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "aktivitas": "kerja",
+        "label": "cek 5 paket, aset & Reset Jawaban…"
+      },
+      {
+        "mulai": "20:00",
+        "menit": 90,
+        "hari": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "aktivitas": "belajar",
+        "label": "riset 7 occasion & belajar malam…"
+      }
+    ]
+  }
+]

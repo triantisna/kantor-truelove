@@ -1,59 +1,68 @@
 {
-  "raka": {
-    "ringkasan": "Enam paket tender baru; dua cocok, satu Rakor Dinas Contoh sedang dikejar.",
+  "trian": {
+    "ringkasan": "Brief proposal-06 Premium disetujui & masuk tahap Wibi; 47 template di 7 occasion (12 Premium) aktif.",
     "menunggu": [
-      "Setujui batch email B012 (30 kontak)"
+      "Tetapkan konsep proposal-07 untuk lengkapi 7 template Proposal"
     ],
     "angka": [
       {
-        "label": "Paket baru",
-        "nilai": "6 paket"
+        "label": "7 Occasion",
+        "nilai": "47 tema"
       }
     ]
   },
-  "sekar": {
-    "ringkasan": "Tiga kampus contoh membalas penawaran; satu minta sampel.",
+  "rivan": {
+    "ringkasan": "6 hook 3 detik & skrip POV fitur interaktif (RSVP/Iya, demo & QR) lintas 7 occasion siap produksi.",
     "menunggu": [
-      "Kirim sampel ke Kampus Contoh?"
-    ],
-    "angka": [
-      {
-        "label": "Calon klien",
-        "nilai": "12 kontak"
-      }
+      "Pilih 2 hook POV Proposal & Date Invitation utama"
     ]
   },
-  "gilang": {
-    "ringkasan": "Brief video Festival Contoh masuk; storyboard awal disiapkan.",
+  "salsa": {
+    "ringkasan": "Storyboard POV HP amplop, stempel SAH & kartu RSVP dari live demo siap; preset lighting & sound tuntas.",
     "mendesak": [
-      "Tenggat penawaran Festival Contoh besok 10.00"
+      "Take video POV fitur interaktif Proposal sebelum 17.00 WIB"
     ]
   },
-  "riska": {
-    "ringkasan": "212 email dirapikan; dua email phishing ditandai.",
+  "ricko": {
+    "ringkasan": "Slot 12.30 & 20.00 WIB terjadwal; retention POV fitur interaktif & CTR ke /explore naik pekan ini.",
     "menunggu": [
-      "Periksa draf invoice termin 2"
+      "Konfirmasi konten POV interaktif untuk slot 20.00 WIB"
     ],
     "angka": [
       {
-        "label": "Email dilabel",
-        "nilai": "212 email"
+        "label": "Slot tayang",
+        "nilai": "2x / hari"
       }
     ]
   },
-  "esok": {
-    "ringkasan": "Tiga alternatif konsep Rakor Dinas Contoh selesai.",
-    "menunggu": [
-      "Pilih konsep Rakor Dinas Contoh"
-    ]
-  },
-  "lita": {
-    "ringkasan": "Deck 14 slide Festival Contoh siap ditinjau.",
+  "ray": {
+    "ringkasan": "Brief proposal-06 Premium disetujui CEO & resmi diserahkan ke Wibi; lanjut konsep proposal-07 berikutnya.",
     "angka": [
       {
-        "label": "Desain selesai",
-        "nilai": "4 berkas"
+        "label": "Tier Premium",
+        "nilai": "12 desain"
       }
+    ]
+  },
+  "wibi": {
+    "ringkasan": "Spec schema.json camelCase, Custom CSS & 2-state proposal-06 Premium siap ditulis di truelove-platform.",
+    "menunggu": [
+      "Konfirmasi penulisan kode proposal-06 di repo truelove-platform"
+    ],
+    "mendesak": [
+      "Eksekusi coding proposal-06 & db:seed di repo truelove-platform"
+    ],
+    "angka": [
+      {
+        "label": "Interaktif",
+        "nilai": "26+ tema"
+      }
+    ]
+  },
+  "arga": {
+    "ringkasan": "Draf WA 5 paket resmi, panduan aset schema.json & SOP cek link plus Reset Jawaban Penerima aktif.",
+    "menunggu": [
+      "Review SOP cek link publik & Reset Jawaban Penerima"
     ]
   }
 }

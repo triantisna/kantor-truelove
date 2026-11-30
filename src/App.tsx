@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import WorkspaceDrawer from './components/WorkspaceDrawer';
 import { GAYA, KANTOR, TAMPIL_PEMILIH_GAYA } from './config';
 import { DAFTAR_GAYA, KUNCI_SIMPAN, cariGaya, gayaAwal, type GayaId } from './gaya/daftar';
+import { AGENT_OUTPUTS } from './lib/outputs';
 import { IDLE_LABEL, idleAt, isNight, isoDay, lapseAt, missionBoard, officeDesks, params as readParams, type DeskState, type IdleSpot } from './office';
 
 const OfficeScene = lazy(() => import('./OfficeScene'));
@@ -28,6 +30,7 @@ export default function App() {
     return gayaAwal(new URLSearchParams(location.search).get('gaya'), simpanan, GAYA);
   });
   const [pilihBuka, setPilihBuka] = useState(false);
+  const [wsOpen, setWsOpen] = useState(false);
   const gantiGaya = (id: GayaId) => {
     setGaya(id);
     setPilihBuka(false);
@@ -71,12 +74,17 @@ export default function App() {
   const working = desks.filter((d) => ['kerja', 'laporan', 'belajar'].includes(d.doing.activity)).length;
   const idle = desks.filter((d) => d.doing.activity === 'siaga').length;
   const latar = g.latar && (night ? g.latar.malam : g.latar.siang);
+  const showWorkspace = !p.rec && !p.lapse;
+  const waitingOutputsCount = useMemo(() => AGENT_OUTPUTS.filter((o) => o.status === 'waiting_approval').length, []);
+  const pendingDecisions = waitingOutputsCount + board.items.length;
+  const sceneKey = desks.map((d) => `${d.desk.key}:${d.desk.room}:${d.desk.color}:${d.desk.x}:${d.desk.z}`).join('|');
 
   return (
     <div className="ko" data-night={night || !!g.malam || undefined} data-gaya={gaya} style={latar ? { background: latar } : undefined}>
       <div className="ko-stage">
         <Suspense fallback={<div className="ko-loading">Menyiapkan kantor…</div>}>
           <OfficeScene
+            key={sceneKey}
             desks={desks}
             night={night}
             boardCount={Math.min(board.items.length, 8)}
@@ -116,11 +124,24 @@ export default function App() {
             </small>
           </div>
         </div>
-        <div className="ko-clock">
-          <b>{time.replace(':', '.')}</b>
-          <small>
-            {HARI[now.getDay()]}, {now.getDate()} {BULAN[now.getMonth()]} {now.getFullYear()}
-          </small>
+        <div className="ko-hud-right">
+          <div className="ko-clock">
+            <b>{time.replace(':', '.')}</b>
+            <small>
+              {HARI[now.getDay()]}, {now.getDate()} {BULAN[now.getMonth()]} {now.getFullYear()}
+            </small>
+          </div>
+          {showWorkspace && (
+            <button
+              type="button"
+              className="ko-ws-btn"
+              onClick={() => setWsOpen(true)}
+              aria-label={`Buka HQ Workspace (${pendingDecisions} keputusan menunggu)`}
+            >
+              <span>HQ Workspace</span>
+              {pendingDecisions > 0 && <b className="ko-ws-badge">{pendingDecisions}</b>}
+            </button>
+          )}
         </div>
       </header>
 
@@ -194,6 +215,15 @@ export default function App() {
             </button>
           </div>
         </div>
+      )}
+      {showWorkspace && (
+        <WorkspaceDrawer
+          open={wsOpen}
+          onClose={() => setWsOpen(false)}
+          desks={desks}
+          boardItems={board.items}
+          boardMetrics={board.metrics}
+        />
       )}
     </div>
   );

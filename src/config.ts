@@ -1,15 +1,20 @@
 /**
- * ✏️ UBAH DI SINI: nama kantor, ruangan, agen, jadwal, dan data contoh.
- * Semua yang tampil di kantor diambil dari file ini. Nama dan angka di bawah fiktif.
+ * ✏️ KONFIGURASI KANTOR AI: TRUELOVE AI HQ (7 Agen + Dinamis via src/data/agents.json)
+ * Semua yang tampil di kantor diambil dari file ini & src/data/agents.json.
+ *
+ * kredit-maliki: Template oleh Maliki Saputra (@malikisaputra) — https://malikisaputra.biz.id.
+ * Lisensi Nonkomersial Maliki Studio: wajib mempertahankan kredit asli (lihat LICENSE & README.md).
  */
 
+import agentsData from './data/agents.json';
+import deskSlotsData from './data/desk-slots.json';
 import laporanAgen from './laporan.json';
 import type { GayaId } from './gaya/daftar';
 
 export const KANTOR = {
-  nama: 'Kantor AI',
-  /** Baris kecil di bawah nama (mis. nama perusahaan). */
-  subjudul: 'Perusahaan Contoh',
+  nama: 'TRUELOVE AI HQ',
+  /** Baris kecil di bawah nama. */
+  subjudul: 'Studio Template Ucapan Digital',
 };
 
 /**
@@ -20,13 +25,30 @@ export const GAYA: GayaId = 'asli';
 /** Tombol pemilih gaya di pojok kanan bawah. false = sembunyikan (mis. untuk video final). */
 export const TAMPIL_PEMILIH_GAYA = true;
 
-/** Tiga ruangan dari kiri ke kanan. Lebarnya ikut `x0`–`x1` (meter), lantainya `warna`, karpetnya `karpet`. */
+/**
+ * Tiga ruangan dari kiri ke kanan.
+ * Catatan: key ('bizdev', 'keuangan', 'studio') dipertahankan agar kompatibel dengan layout sekat & monitor ganda di OfficeScene.tsx.
+ * - Kiri (bizdev): Engineering & Ops (maks. 4 meja, dual monitor)
+ * - Tengah (keuangan): Strategi & Produk (maks. 4 meja di area Mission Board)
+ * - Kanan (studio): Kreatif & Konten (maks. 4 meja produksi konten)
+ */
 export const RUANGAN = [
-  { key: 'bizdev', label: 'Bizdev', x0: -7, x1: -1.8, warna: '#e9d9c4', karpet: '#e4572e' },
-  { key: 'keuangan', label: 'Keuangan', x0: -1.8, x1: 2, warna: '#efe3cf', karpet: '#f2b134' },
-  { key: 'studio', label: 'Studio', x0: 2, x1: 7, warna: '#e3d6c6', karpet: '#3a86ff' },
+  { key: 'bizdev', label: 'Engineering & Ops', x0: -7, x1: -1.8, warna: '#e6e2f0', karpet: '#5c6bc0' },
+  { key: 'keuangan', label: 'Strategi & Produk', x0: -1.8, x1: 2, warna: '#f6e7e4', karpet: '#e63963' },
+  { key: 'studio', label: 'Kreatif & Konten', x0: 2, x1: 7, warna: '#f4e6d8', karpet: '#ff758f' },
 ] as const;
 export type RoomKey = (typeof RUANGAN)[number]['key'];
+
+export type Aktivitas = 'kerja' | 'laporan' | 'belajar';
+export type PeranAgen = 'manager' | 'eksekutor';
+
+export interface JadwalAgenItem {
+  mulai: string;
+  menit: number;
+  hari: number[];
+  aktivitas: Aktivitas;
+  label: string;
+}
 
 export interface Agen {
   key: string;
@@ -39,33 +61,52 @@ export interface Agen {
   /** Posisi meja (x kiri–kanan −7…7, z belakang–depan −3…3). */
   x: number;
   z: number;
+  /** Peran tim: manager atau eksekutor. */
+  peran?: PeranAgen;
+  /** Penanda 7 agen bawaan HQ. */
+  bawaan?: boolean;
+  /** Jadwal dasar milik agen ini di src/data/agents.json. */
+  jadwal?: JadwalAgenItem[];
 }
 
-/** Enam agen. Tambah atau kurangi sesukamu (posisi meja jangan bertumpuk). */
-export const AGEN: Agen[] = [
-  { key: 'raka', nama: 'Raka', tugas: 'Cari tender', ruang: 'bizdev', warna: '#e4572e', x: -5.2, z: -1.4 },
-  { key: 'sekar', nama: 'Sekar', tugas: 'Cari klien', ruang: 'bizdev', warna: '#2a9d8f', x: -3.2, z: -1.4 },
-  { key: 'gilang', nama: 'Gilang', tugas: 'Riset pasar', ruang: 'bizdev', warna: '#8e6bd8', x: -4.2, z: 1.2 },
-  { key: 'riska', nama: 'Riska', tugas: 'Keuangan & email', ruang: 'keuangan', warna: '#f2b134', x: 0.6, z: -0.2 },
-  { key: 'esok', nama: 'Esok', tugas: 'Konsep acara', ruang: 'studio', warna: '#3a86ff', x: 3.6, z: -1.2 },
-  { key: 'lita', nama: 'Lita', tugas: 'Desain', ruang: 'studio', warna: '#ff5d8f', x: 5.4, z: 0.8 },
-];
+export interface DeskSlot {
+  x: number;
+  z: number;
+}
 
-export type Aktivitas = 'kerja' | 'laporan' | 'belajar';
+/** Slot koordinat meja aman anti-tabrakan per ruangan (maksimal 4 meja per ruangan, bebas koridor z = 0.05 & sekat). */
+export const SLOT_MEJA: Record<RoomKey, readonly DeskSlot[]> = deskSlotsData as Record<RoomKey, readonly DeskSlot[]>;
+
+/** Daftar agen aktif TRUELOVE AI HQ (dibaca dari src/data/agents.json). */
+export const AGEN: Agen[] = agentsData as Agen[];
+
+export interface JadwalEntry {
+  agen: string[] | '*';
+  mulai: string;
+  menit: number;
+  hari: number[];
+  aktivitas: Aktivitas;
+  label: string;
+}
 
 /** Jadwal kerja (WIB). `agen: '*'` = semua agen. `hari` 1 = Senin … 7 = Minggu. `menit` = lama tampil. */
-export const JADWAL: { agen: string[] | '*'; mulai: string; menit: number; hari: number[]; aktivitas: Aktivitas; label: string }[] = [
-  { agen: ['riska'], mulai: '07:32', menit: 25, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'merapikan email pagi…' },
-  { agen: ['raka'], mulai: '07:57', menit: 30, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'radar tender…' },
-  { agen: ['sekar'], mulai: '08:05', menit: 30, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'cari calon klien…' },
-  { agen: ['gilang'], mulai: '08:12', menit: 30, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'riset pasar…' },
-  { agen: ['riska'], mulai: '08:18', menit: 30, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'menyisir email lama…' },
-  { agen: '*', mulai: '15:42', menit: 25, hari: [1, 2, 3, 4, 5], aktivitas: 'laporan', label: 'menulis laporan harian…' },
-  { agen: '*', mulai: '20:00', menit: 120, hari: [1, 2, 3, 4, 5, 6, 7], aktivitas: 'belajar', label: 'belajar malam…' },
+export const JADWAL: JadwalEntry[] = [
+  ...AGEN.flatMap((a) =>
+    (a.jadwal ?? []).map((j) => ({
+      agen: [a.key] as string[],
+      mulai: j.mulai,
+      menit: j.menit,
+      hari: j.hari,
+      aktivitas: j.aktivitas,
+      label: j.label,
+    })),
+  ),
+  // Laporan harian sore (semua agen)
+  { agen: '*', mulai: '15:45', menit: 25, hari: [1, 2, 3, 4, 5], aktivitas: 'laporan', label: 'menulis laporan harian…' },
 ];
 
 /** Jam kantor: di luar jadwal, agen "siap menerima perintah" (atau ngopi, lihat papan, ngobrol). */
-export const JAM_KANTOR = { buka: '07:30', tutup: '18:00' };
+export const JAM_KANTOR = { buka: '08:00', tutup: '18:00' };
 
 export interface Laporan {
   /** Ringkasan hari ini (gelembung di atas kepala). */
@@ -79,14 +120,13 @@ export interface Laporan {
 }
 
 /**
- * Laporan hari ini per agen. Ini data contoh; untuk data asli, isi dari API/JSON agenmu (lihat README, "Sambungkan agen
- * asli").
+ * Laporan hari ini per agen (aman untuk video publik — tanpa nominal uang sensitif atau data pribadi).
  */
 export const LAPORAN: Record<string, Laporan> = laporanAgen;
 
 /** Timelapse: satu hari dalam tiga babak (detik = lama tiap babak di video). */
 export const BABAK = [
-  { dari: '07:28', sampai: '08:44', detik: 12, judul: 'Pagi · radar & email' },
-  { dari: '15:36', sampai: '16:10', detik: 9, judul: 'Sore · laporan harian' },
-  { dari: '19:52', sampai: '20:26', detik: 9, judul: 'Malam · belajar' },
+  { dari: '08:25', sampai: '09:45', detik: 12, judul: 'Pagi · strategi, konten & kode' },
+  { dari: '15:40', sampai: '16:15', detik: 9, judul: 'Sore · laporan harian tim' },
+  { dari: '19:50', sampai: '20:30', detik: 9, judul: 'Malam · tayang 20.00 & riset' },
 ];
