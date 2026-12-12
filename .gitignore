@@ -1,4 +1,21 @@
-node_modules
-dist
-*.mp4
+# Environment & rahasia lokal
 .env
+.env.*
+
+# Dependensi & hasil build
+node_modules/
+dist/
+video-studio/node_modules/
+video-studio/.venv-tts/
+video-studio/whisper.cpp/
+video-studio/out/
+
+# Aset video & audio besar hasil capture / upload / render lokal
+video-studio/public/assets/demos/*.mp4
+video-studio/public/assets/vn-active.*
+video-studio/public/assets/voice-refs/*.wav
+outputs/videos/*.mp4
+*.mp4
+
+# File sistem OS
+.DS_Store

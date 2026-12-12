@@ -1,0 +1,386 @@
+{
+  "senderName": "yourboy",
+  "recipientName": "yourgirl",
+  "customSlug": "trueloveid/formygirl",
+  "notifMessage": "Aku bikin sesuatu khusus buat kamu. Buka ya 🤍",
+  "hookHeadline": "Satu link yang bikin dia nggak bisa tidur.",
+  "letterQuote": "Terima kasih sudah jadi rumah paling hangat selama ini. Setiap detik bersamamu selalu ingin aku simpan selamanya.",
+  "milestoneBadge": "730 Hari Bersama",
+  "songTitle": "Penjaga Hati — Nadhif Basalamah",
+  "audioUrl": "",
+  "sfxVolume": 0.45,
+  "showCaptions": true,
+  "photo1": "",
+  "photo2": "",
+  "photo3": "",
+  "replyBubble1": "Ya ampun kamu bikin ini sendiri?? 😭🤍",
+  "replyBubble2": "Lagunya pas banget, aku sampai baca ulang berkali-kali…",
+  "replyBubble3": "Ini kado paling niat yang pernah aku terima 🥹✨",
+  "ctaHeadline": "Cukup kirim foto & cerita, kami rakit jadi kenangan.",
+  "ctaSubtext": "Terima beres dalam hitungan menit • trueloveid",
+  "voVoice": "id-ID-ArdiNeural",
+  "voPitch": "-2Hz",
+  "voRate": "-5%",
+  "voAct1Text": "Bayangin... pas jam dua belas malam, dia dapat satu link rahasia dari kamu.",
+  "voAct2Text": "Pas link-nya dibuka... lagu favorit kalian langsung mengalun pelan. Ada surat dari kamu, dan foto-foto kenangan kalian berdua.",
+  "voAct3Text": "Bukan cuma chat biasa... tapi kejutan kecil yang bikin dia senyum, bahkan terharu pas bacanya.",
+  "voAct4Text": "Kamu cukup kirim foto sama ceritanya aja... sisanya, biar kami yang rakit jadi hadiah spesial. Yuk, buat sekarang di TRUELOVE.",
+  "voAct1Url": "audio/vo/pov-wa-act1.mp3?t=1796597849429",
+  "voAct2Url": "audio/vo/pov-wa-act2.mp3?t=1796597849429",
+  "voAct3Url": "audio/vo/pov-wa-act3.mp3?t=1796597849429",
+  "voAct4Url": "audio/vo/pov-wa-act4.mp3?t=1796597849429",
+  "voAct1DurationSec": 4.25,
+  "voAct2DurationSec": 8.18,
+  "voAct3DurationSec": 5.38,
+  "voAct4DurationSec": 8.33,
+  "voAct1Timing": {
+    "durationMs": 4250,
+    "words": [
+      {
+        "text": "Bayangin...",
+        "startMs": 0,
+        "endMs": 564
+      },
+      {
+        "text": "pas",
+        "startMs": 590,
+        "endMs": 867
+      },
+      {
+        "text": "jam",
+        "startMs": 867,
+        "endMs": 1077
+      },
+      {
+        "text": "dua",
+        "startMs": 1077,
+        "endMs": 1222
+      },
+      {
+        "text": "belas",
+        "startMs": 1222,
+        "endMs": 1459
+      },
+      {
+        "text": "malam,",
+        "startMs": 1459,
+        "endMs": 1972
+      },
+      {
+        "text": "dia",
+        "startMs": 2235,
+        "endMs": 2432
+      },
+      {
+        "text": "dapat",
+        "startMs": 2432,
+        "endMs": 2682
+      },
+      {
+        "text": "satu",
+        "startMs": 2682,
+        "endMs": 2932
+      },
+      {
+        "text": "link",
+        "startMs": 2932,
+        "endMs": 3077
+      },
+      {
+        "text": "rahasia",
+        "startMs": 3077,
+        "endMs": 3498
+      },
+      {
+        "text": "dari",
+        "startMs": 3498,
+        "endMs": 3696
+      },
+      {
+        "text": "kamu.",
+        "startMs": 3696,
+        "endMs": 4182
+      }
+    ]
+  },
+  "voAct2Timing": {
+    "durationMs": 8180,
+    "words": [
+      {
+        "text": "Pas",
+        "startMs": 0,
+        "endMs": 177
+      },
+      {
+        "text": "link-nya",
+        "startMs": 177,
+        "endMs": 467
+      },
+      {
+        "text": "dibuka...",
+        "startMs": 467,
+        "endMs": 1033
+      },
+      {
+        "text": "lagu",
+        "startMs": 1388,
+        "endMs": 1677
+      },
+      {
+        "text": "favorit",
+        "startMs": 1677,
+        "endMs": 2059
+      },
+      {
+        "text": "kalian",
+        "startMs": 2059,
+        "endMs": 2454
+      },
+      {
+        "text": "langsung",
+        "startMs": 2454,
+        "endMs": 2809
+      },
+      {
+        "text": "mengalun",
+        "startMs": 2809,
+        "endMs": 3138
+      },
+      {
+        "text": "pelan.",
+        "startMs": 3138,
+        "endMs": 3638
+      },
+      {
+        "text": "Ada",
+        "startMs": 4521,
+        "endMs": 4758
+      },
+      {
+        "text": "surat",
+        "startMs": 4758,
+        "endMs": 5034
+      },
+      {
+        "text": "dari",
+        "startMs": 5034,
+        "endMs": 5218
+      },
+      {
+        "text": "kamu,",
+        "startMs": 5218,
+        "endMs": 5745
+      },
+      {
+        "text": "dan",
+        "startMs": 6073,
+        "endMs": 6323
+      },
+      {
+        "text": "foto-foto",
+        "startMs": 6323,
+        "endMs": 6810
+      },
+      {
+        "text": "kenangan",
+        "startMs": 6810,
+        "endMs": 7179
+      },
+      {
+        "text": "kalian",
+        "startMs": 7179,
+        "endMs": 7508
+      },
+      {
+        "text": "berdua.",
+        "startMs": 7508,
+        "endMs": 8113
+      }
+    ]
+  },
+  "voAct3Timing": {
+    "durationMs": 5380,
+    "words": [
+      {
+        "text": "Bukan",
+        "startMs": 0,
+        "endMs": 262
+      },
+      {
+        "text": "cuma",
+        "startMs": 262,
+        "endMs": 446
+      },
+      {
+        "text": "chat",
+        "startMs": 446,
+        "endMs": 630
+      },
+      {
+        "text": "biasa...",
+        "startMs": 630,
+        "endMs": 1183
+      },
+      {
+        "text": "tapi",
+        "startMs": 1591,
+        "endMs": 1854
+      },
+      {
+        "text": "kejutan",
+        "startMs": 1854,
+        "endMs": 2222
+      },
+      {
+        "text": "kecil",
+        "startMs": 2222,
+        "endMs": 2512
+      },
+      {
+        "text": "yang",
+        "startMs": 2512,
+        "endMs": 2644
+      },
+      {
+        "text": "bikin",
+        "startMs": 2644,
+        "endMs": 2880
+      },
+      {
+        "text": "dia",
+        "startMs": 2880,
+        "endMs": 3012
+      },
+      {
+        "text": "senyum,",
+        "startMs": 3012,
+        "endMs": 3538
+      },
+      {
+        "text": "bahkan",
+        "startMs": 3788,
+        "endMs": 4157
+      },
+      {
+        "text": "terharu",
+        "startMs": 4157,
+        "endMs": 4472
+      },
+      {
+        "text": "pas",
+        "startMs": 4472,
+        "endMs": 4670
+      },
+      {
+        "text": "bacanya.",
+        "startMs": 4670,
+        "endMs": 5301
+      }
+    ]
+  },
+  "voAct4Timing": {
+    "durationMs": 8330,
+    "words": [
+      {
+        "text": "Kamu",
+        "startMs": 0,
+        "endMs": 162
+      },
+      {
+        "text": "cukup",
+        "startMs": 162,
+        "endMs": 425
+      },
+      {
+        "text": "kirim",
+        "startMs": 425,
+        "endMs": 648
+      },
+      {
+        "text": "foto",
+        "startMs": 648,
+        "endMs": 912
+      },
+      {
+        "text": "sama",
+        "startMs": 912,
+        "endMs": 1135
+      },
+      {
+        "text": "ceritanya",
+        "startMs": 1135,
+        "endMs": 1543
+      },
+      {
+        "text": "aja...",
+        "startMs": 1543,
+        "endMs": 2030
+      },
+      {
+        "text": "sisanya,",
+        "startMs": 2385,
+        "endMs": 3122
+      },
+      {
+        "text": "biar",
+        "startMs": 3385,
+        "endMs": 3648
+      },
+      {
+        "text": "kami",
+        "startMs": 3648,
+        "endMs": 3859
+      },
+      {
+        "text": "yang",
+        "startMs": 3859,
+        "endMs": 3964
+      },
+      {
+        "text": "rakit",
+        "startMs": 3964,
+        "endMs": 4267
+      },
+      {
+        "text": "jadi",
+        "startMs": 4267,
+        "endMs": 4477
+      },
+      {
+        "text": "hadiah",
+        "startMs": 4477,
+        "endMs": 4741
+      },
+      {
+        "text": "spesial.",
+        "startMs": 4741,
+        "endMs": 5398
+      },
+      {
+        "text": "Yuk,",
+        "startMs": 6281,
+        "endMs": 6794
+      },
+      {
+        "text": "buat",
+        "startMs": 7044,
+        "endMs": 7294
+      },
+      {
+        "text": "sekarang",
+        "startMs": 7294,
+        "endMs": 7662
+      },
+      {
+        "text": "di",
+        "startMs": 7662,
+        "endMs": 7741
+      },
+      {
+        "text": "TRUELOVE.",
+        "startMs": 7741,
+        "endMs": 8330
+      }
+    ]
+  }
+}

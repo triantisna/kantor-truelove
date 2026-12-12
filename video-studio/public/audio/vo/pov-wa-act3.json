@@ -1,0 +1,80 @@
+{
+  "durationMs": 5380,
+  "words": [
+    {
+      "text": "Bukan",
+      "startMs": 0,
+      "endMs": 262
+    },
+    {
+      "text": "cuma",
+      "startMs": 262,
+      "endMs": 446
+    },
+    {
+      "text": "chat",
+      "startMs": 446,
+      "endMs": 630
+    },
+    {
+      "text": "biasa...",
+      "startMs": 630,
+      "endMs": 1183
+    },
+    {
+      "text": "tapi",
+      "startMs": 1591,
+      "endMs": 1854
+    },
+    {
+      "text": "kejutan",
+      "startMs": 1854,
+      "endMs": 2222
+    },
+    {
+      "text": "kecil",
+      "startMs": 2222,
+      "endMs": 2512
+    },
+    {
+      "text": "yang",
+      "startMs": 2512,
+      "endMs": 2644
+    },
+    {
+      "text": "bikin",
+      "startMs": 2644,
+      "endMs": 2880
+    },
+    {
+      "text": "dia",
+      "startMs": 2880,
+      "endMs": 3012
+    },
+    {
+      "text": "senyum,",
+      "startMs": 3012,
+      "endMs": 3538
+    },
+    {
+      "text": "bahkan",
+      "startMs": 3788,
+      "endMs": 4157
+    },
+    {
+      "text": "terharu",
+      "startMs": 4157,
+      "endMs": 4472
+    },
+    {
+      "text": "pas",
+      "startMs": 4472,
+      "endMs": 4670
+    },
+    {
+      "text": "bacanya.",
+      "startMs": 4670,
+      "endMs": 5301
+    }
+  ]
+}

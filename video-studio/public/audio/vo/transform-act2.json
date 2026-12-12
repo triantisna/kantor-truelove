@@ -1,0 +1,75 @@
+{
+  "durationMs": 5230,
+  "words": [
+    {
+      "text": "Kamu",
+      "startMs": 0,
+      "endMs": 184
+    },
+    {
+      "text": "cukup",
+      "startMs": 184,
+      "endMs": 434
+    },
+    {
+      "text": "kirim",
+      "startMs": 434,
+      "endMs": 647
+    },
+    {
+      "text": "foto",
+      "startMs": 647,
+      "endMs": 909
+    },
+    {
+      "text": "dari",
+      "startMs": 909,
+      "endMs": 1084
+    },
+    {
+      "text": "galeri,",
+      "startMs": 1084,
+      "endMs": 1634
+    },
+    {
+      "text": "catatan",
+      "startMs": 1909,
+      "endMs": 2347
+    },
+    {
+      "text": "cerita",
+      "startMs": 2347,
+      "endMs": 2609
+    },
+    {
+      "text": "singkat,",
+      "startMs": 2609,
+      "endMs": 3147
+    },
+    {
+      "text": "sama",
+      "startMs": 3397,
+      "endMs": 3697
+    },
+    {
+      "text": "judul",
+      "startMs": 3697,
+      "endMs": 3972
+    },
+    {
+      "text": "lagu",
+      "startMs": 3972,
+      "endMs": 4222
+    },
+    {
+      "text": "favorit",
+      "startMs": 4222,
+      "endMs": 4597
+    },
+    {
+      "text": "kalian.",
+      "startMs": 4597,
+      "endMs": 5172
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /** Logika kantor (murni, dites di scripts/test.mjs): siapa sedang apa jam berapa, timelapse, dan aktivitas santai. */
-import { AGEN, BABAK, JADWAL, JAM_KANTOR, LAPORAN, type Agen, type RoomKey } from './config';
+import { ALL_OFFICE_AGENTS, BABAK, JADWAL, JAM_KANTOR, LAPORAN, type Agen, type RoomKey } from './config';
 
 export type Activity = 'kerja' | 'laporan' | 'belajar' | 'siaga' | 'pulang';
 export interface Doing {
@@ -49,7 +49,7 @@ export const isNight = (time: string) => toMin(time) >= toMin('18:30') || toMin(
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`);
 
 export function officeDesks(hari: number, time: string, selaluKerja = false): DeskState[] {
-  return AGEN.map((a) => {
+  return ALL_OFFICE_AGENTS.map((a) => {
     const r = LAPORAN[a.key] ?? {};
     return {
       desk: { key: a.key, room: a.ruang, color: a.warna, x: a.x, z: a.z },
@@ -93,7 +93,7 @@ export const IDLE_LABEL: Record<IdleSpot, string> = { meja: 'siap menerima perin
 const SPOTS: readonly IdleSpot[] = ['papan', 'kopi', 'sofa'];
 
 export function idleAt(key: string, t: number): { spot: IdleSpot; k: number; walking: boolean } {
-  const i = Math.max(0, AGEN.findIndex((a) => a.key === key));
+  const i = Math.max(0, ALL_OFFICE_AGENTS.findIndex((a) => a.key === key));
   const shifted = t + i * 5.3;
   const cycle = ((shifted % 16) + 16) % 16;
   const n = Math.floor(shifted / 16);

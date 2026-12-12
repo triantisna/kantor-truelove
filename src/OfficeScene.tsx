@@ -14,7 +14,9 @@ import {
   type BufferGeometry,
   OrthographicCamera,
   PointLight,
+  Raycaster,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -38,6 +40,8 @@ export interface SceneProps {
   boardCount: number;
   anchors: React.RefObject<Map<AgentKey, HTMLElement>>;
   boardAnchor: React.RefObject<HTMLElement | null>;
+  videoStudioAnchor?: React.RefObject<HTMLElement | null>;
+  onSelectDesk?: (key: AgentKey) => void;
   /** Bigger, slowly orbiting, agents walking, lamps at night: the full-screen office. */
   cinematic?: boolean;
   manual?: boolean;
@@ -82,10 +86,26 @@ interface Actor {
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
-export default function OfficeScene({ desks, night, boardCount, anchors, boardAnchor, cinematic, manual, drive, onReady, onFail, gaya }: SceneProps) {
+export default function OfficeScene({
+  desks,
+  night,
+  boardCount,
+  anchors,
+  boardAnchor,
+  videoStudioAnchor,
+  onSelectDesk,
+  cinematic,
+  manual,
+  drive,
+  onReady,
+  onFail,
+  gaya,
+}: SceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const live = useRef({ desks, night, boardCount, dirty: true });
   live.current = { desks, night, boardCount, dirty: true };
+  const onSelectRef = useRef(onSelectDesk);
+  onSelectRef.current = onSelectDesk;
 
   useEffect(() => {
     const el = host.current;
@@ -202,9 +222,36 @@ export default function OfficeScene({ desks, night, boardCount, anchors, boardAn
     };
     plant(-6.5, 2.6, 1.2);
     plant(1.5, -3.0);
-    plant(6.55, 2.6, 1.2);
+    plant(6.65, -2.35, 0.85);
     plant(-2.3, -3.0);
-    plant(2.5, 2.6, 0.9);
+    plant(2.45, -3.0, 0.9);
+
+    // Sudut "Video Studio" (Adam & Fathan) di kanan-depan ruang studio — tetap ringan (primitif box/cyl/ball via Kit K).
+    const studioZoneM = mat('#2d142c', 'karpet');
+    const studioGoldM = mat('#d4af37', 'catatan', '#d4af37');
+    (studioGoldM as MeshLambertMaterial).emissiveIntensity = K.selaluMalam ? 0.65 : 0.22;
+    box(3.22, 0.02, 1.94, studioZoneM, 5.23, 0.015, 1.54);
+    box(3.22, 0.016, 0.05, studioGoldM, 5.23, 0.024, 2.5);
+    box(0.05, 0.016, 1.94, studioGoldM, 3.64, 0.024, 1.54);
+
+    // Lampu studio / ring-light mini di sisi kiri zona Video Studio
+    add(cyl(0.14, 0.18, 0.04, trimM), 3.76, 0.02, 2.4);
+    add(cyl(0.025, 0.03, 1.38, trimM), 3.76, 0.72, 2.4);
+    const studioLightOrb = add(ball(0.14, mat('#fff1c7', 'lampu', '#ffd166')), 3.76, 1.48, 2.4);
+    (studioLightOrb.material as MeshLambertMaterial).emissiveIntensity = K.selaluMalam ? 0.95 : 0.5;
+
+    // Tripod kamera 9:16 di sisi kanan zona Video Studio
+    add(cyl(0.14, 0.18, 0.04, trimM), 6.72, 0.02, 2.38);
+    add(cyl(0.025, 0.03, 1.18, trimM), 6.72, 0.62, 2.38);
+    const camHead = new Group();
+    box(0.24, 0.16, 0.18, trimM, 0, 0, 0, camHead);
+    const camLens = add(cyl(0.055, 0.065, 0.12, mat('#4b3b62', 'kaki')), 0, 0, -0.12, camHead);
+    camLens.rotation.x = Math.PI / 2;
+    const recDot = add(ball(0.032, mat('#f3355b', 'lampu', '#f3355b')), 0.09, 0.055, -0.09, camHead);
+    (recDot.material as MeshLambertMaterial).emissiveIntensity = 0.95;
+    camHead.position.set(6.72, 1.28, 2.38);
+    camHead.rotation.y = 0.55;
+    kantor.add(camHead);
     box(1.8, 0.42, 0.7, mat('#5b4a72', 'sofa'), 0.1, 0.21, 2.3);
     box(1.8, 0.5, 0.18, mat('#3a2a5c', 'sofa'), 0.1, 0.62, 2.62);
     box(0.7, 0.3, 0.5, woodM, 0.1, 0.15, 1.5);
@@ -279,16 +326,41 @@ export default function OfficeScene({ desks, night, boardCount, anchors, boardAn
     disposables.push(shadowM);
     const nightLights = !!cinematic && !touch;
     const hk = 0.24 * (K.agen.kepala - 1);
+    const pickables: Mesh[] = [];
+    const tagPick = (mesh: Mesh, agentKey: AgentKey) => {
+      mesh.userData.agentKey = agentKey;
+      pickables.push(mesh);
+      return mesh;
+    };
     const actors: Actor[] = desks.map((d, i) => {
       const { x, z } = d.desk;
-      const deskTop = box(1.4, 0.08, 0.76, mat('#c9a27c', 'meja', '#000000'), x, 0.78, z);
+      const isVideoDesk = d.desk.key === 'adam' || d.desk.key === 'fathan';
+      const deskTop = tagPick(box(1.4, 0.08, 0.76, mat(isVideoDesk ? '#422c4d' : '#c9a27c', 'meja', '#000000'), x, 0.78, z), d.desk.key);
       box(1.3, 0.7, 0.05, legM, x, 0.38, z - 0.32);
       box(0.06, 0.74, 0.66, woodM, x - 0.64, 0.38, z);
       box(0.06, 0.74, 0.66, woodM, x + 0.64, 0.38, z);
       box(0.66, 0.44, 0.05, trimM, x - 0.05, 1.12, z - 0.22);
-      const screen = box(0.6, 0.36, 0.01, mat('#1b1330', 'layar', '#000000'), x - 0.05, 1.12, z - 0.19);
+      const screen = tagPick(box(0.6, 0.36, 0.01, mat('#1b1330', 'layar', '#000000'), x - 0.05, 1.12, z - 0.19), d.desk.key);
       box(0.08, 0.16, 0.08, trimM, x - 0.05, 0.9, z - 0.22);
-      if (d.desk.room === 'bizdev') box(0.36, 0.26, 0.04, trimM, x + 0.45, 1.02, z - 0.12).rotation.set(0, -0.5, 0);
+      if (d.desk.room === 'bizdev' || d.desk.key === 'adam') {
+        box(0.36, 0.26, 0.04, trimM, x + 0.45, 1.02, z - 0.12).rotation.set(0, -0.5, 0);
+      }
+      if (d.desk.key === 'adam') {
+        // Mikrofon studio VN CEO di meja Adam
+        add(cyl(0.06, 0.07, 0.02, trimM), x - 0.42, 0.83, z + 0.12);
+        add(cyl(0.015, 0.015, 0.2, trimM), x - 0.42, 0.94, z + 0.12);
+        add(ball(0.055, mat('#271b3f', 'bingkai')), x - 0.42, 1.05, z + 0.12);
+      }
+      if (d.desk.key === 'fathan') {
+        // Monitor vertikal 9:16 preview Remotion di meja Fathan
+        const vMon = new Group();
+        box(0.24, 0.4, 0.04, trimM, 0, 0, 0, vMon);
+        const vScreen = box(0.19, 0.34, 0.01, mat('#2a153a', 'layar', '#ec4899'), 0, 0, 0.025, vMon);
+        (vScreen.material as MeshLambertMaterial).emissiveIntensity = 0.55;
+        vMon.position.set(x + 0.46, 1.06, z - 0.14);
+        vMon.rotation.set(0, -0.45, 0);
+        kantor.add(vMon);
+      }
       box(0.52, 0.02, 0.18, mat('#efe9f6', 'kertas'), x - 0.05, 0.83, z + 0.08);
       add(cyl(0.06, 0.05, 0.12, mat(d.desk.color, 'pot')), x + 0.5, 0.88, z + 0.15);
       const book = box(0.34, 0.06, 0.26, mat('#f3355b', 'buku'), x + 0.32, 0.86, z + 0.12);
@@ -311,17 +383,17 @@ export default function OfficeScene({ desks, night, boardCount, anchors, boardAn
       const shirt = mat(d.desk.color, 'baju');
       const pants = mat('#2b2340', 'celana');
       const skin = mat(SKIN[i % SKIN.length]!, 'kulit');
-      const body = add(new Mesh(K.kapsul(0.23, 0.4, 'baju'), shirt), 0, 0.92, 0, root);
+      const body = tagPick(add(new Mesh(K.kapsul(0.23, 0.4, 'baju'), shirt), 0, 0.92, 0, root), d.desk.key);
       body.scale.setScalar(K.agen.badan);
-      const head = add(ball(0.22, skin), 0, 1.42 + hk, 0, root);
-      const hair = add(ball(0.235, mat(HAIR[i % HAIR.length]!, 'rambut'), true), 0, 0.02, 0.02, head);
+      const head = tagPick(add(ball(0.22, skin), 0, 1.42 + hk, 0, root), d.desk.key);
+      const hair = tagPick(add(ball(0.235, mat(HAIR[i % HAIR.length]!, 'rambut'), true), 0, 0.02, 0.02, head), d.desk.key);
       hair.rotation.x = 0.35;
       // Kepala besar (chibi): skala dari leher, jadi tetap menempel di badan.
       head.scale.setScalar(K.agen.kepala);
       const limb = (r: number, len: number, m: Material, px: number, py: number) => {
         const g = K.kapsul(r, len, peranDari(m));
         g.translate(0, -len / 2 - r / 2, 0);
-        return add(new Mesh(g, m), px, py, 0, root);
+        return tagPick(add(new Mesh(g, m), px, py, 0, root), d.desk.key);
       };
       const armL = limb(0.07, 0.34, shirt, -0.29, 1.12);
       const armR = limb(0.07, 0.34, shirt, 0.29, 1.12);
@@ -408,6 +480,7 @@ export default function OfficeScene({ desks, night, boardCount, anchors, boardAn
       node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     };
     const boardAt = new Vector3(BOARD.x, 2.75 + naik, Z0 + 0.1);
+    const videoStudioAt = new Vector3(5.23, 2.25 + naik, 0.52);
     const labelAt = new Vector3();
     const dest = new Vector3();
     const pos = new Vector3();
@@ -547,8 +620,28 @@ export default function OfficeScene({ desks, night, boardCount, anchors, boardAn
       renderer.render(scene, camera);
       for (const a of actors) place(anchors.current?.get(a.key), labelAt.set(a.label.x, a.label.y + naik, a.label.z));
       place(boardAnchor.current, boardAt);
+      place(videoStudioAnchor?.current, videoStudioAt);
       live.current.dirty = false;
     };
+
+    // Klik langsung pada avatar/meja 3D di kanvas -> buka profil/hasil agen (dinonaktifkan saat mode rekam manual).
+    const raycaster = new Raycaster();
+    const ndc = new Vector2();
+    const onCanvasClick = (e: MouseEvent) => {
+      if (manual || !onSelectRef.current) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -(((e.clientY - rect.top) / rect.height) * 2 - 1));
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(pickables, false);
+      for (const hit of hits) {
+        const key = hit.object.userData.agentKey as AgentKey | undefined;
+        if (!key) continue;
+        onSelectRef.current(key);
+        break;
+      }
+    };
+    if (!manual) renderer.domElement.addEventListener('click', onCanvasClick);
     let lastT = 0;
     if (drive) drive.current = (t: number) => draw((lastT = t));
     if (manual) redraw = () => draw(lastT);
@@ -595,6 +688,7 @@ export default function OfficeScene({ desks, night, boardCount, anchors, boardAn
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
+      if (!manual) renderer.domElement.removeEventListener('click', onCanvasClick);
       for (const d of disposables) d.dispose();
       K.dispose();
       renderer.dispose();

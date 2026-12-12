@@ -38,9 +38,12 @@ t('agen santai pergi dan kembali', () => {
 });
 t('meja 7 agen dan Mission Board', () => {
   const desks = O.officeDesks(1, '10:30');
-  assert.equal(desks.length, 7);
+  assert.ok(desks.length >= 7);
   assert.ok(desks.every((d) => d.bubble));
-  assert.ok(O.missionBoard(desks).items.length >= 4);
+  const board = O.missionBoard(desks);
+  assert.ok(Array.isArray(board.items));
+  assert.equal(board.metrics.length, 4);
+  assert.equal(O.missionBoard([{ ...desks[0], waiting: ['Misi A', 'Misi B'] }]).items.length, 2);
 });
 t('parameter URL', () => {
   assert.deepEqual(O.params(new URLSearchParams('timelapse=1&rekam=1&jam=08.10')), { lapse: true, rec: true, time: '08:10', alwaysWork: true });

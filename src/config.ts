@@ -77,8 +77,63 @@ export interface DeskSlot {
 /** Slot koordinat meja aman anti-tabrakan per ruangan (maksimal 4 meja per ruangan, bebas koridor z = 0.05 & sekat). */
 export const SLOT_MEJA: Record<RoomKey, readonly DeskSlot[]> = deskSlotsData as Record<RoomKey, readonly DeskSlot[]>;
 
-/** Daftar agen aktif TRUELOVE AI HQ (dibaca dari src/data/agents.json). */
+/** Daftar agen aktif TRUELOVE AI HQ di kantor 3D (dibaca dari src/data/agents.json). */
 export const AGEN: Agen[] = agentsData as Agen[];
+
+export interface StudioAgent extends Agen {
+  peran: PeranAgen;
+  virtualStudio: true;
+  zona: 'video-studio';
+}
+
+/**
+ * Agen area sudut "Video Studio" (terpasang sebagai 2 meja & avatar 3D di sudut kanan depan ruang studio,
+ * tanpa mengganggu batas slot meja agen dinamis di src/data/desk-slots.json).
+ */
+export const STUDIO_AGENTS: readonly StudioAgent[] = [
+  {
+    key: 'adam',
+    nama: 'Adam',
+    tugas: 'Video & Audio-Visual Producer · paket video 9:16 4 segmen (hook, demo, highlights, cta) pola Audio-First 1× VN CEO',
+    ruang: 'studio',
+    warna: '#ec4899',
+    x: 4.4,
+    z: 1.1,
+    peran: 'eksekutor',
+    bawaan: true,
+    virtualStudio: true,
+    zona: 'video-studio',
+    jadwal: [
+      { mulai: '09:05', menit: 35, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'susun paket video 9:16 4 segmen…' },
+      { mulai: '13:30', menit: 45, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'sinkron 1× VN CEO & Whisper lokal…' },
+      { mulai: '20:00', menit: 90, hari: [1, 2, 3, 4, 5, 6, 7], aktivitas: 'belajar', label: 'riset pacing audio-first & hook…' },
+    ],
+  },
+  {
+    key: 'fathan',
+    nama: 'Fathan',
+    tugas: 'Motion Graphics & Remotion Engineer · komposisi video React di video-studio/ (useCurrentFrame, spring, interpolate; tanpa CSS keyframes)',
+    ruang: 'studio',
+    warna: '#8b5cf6',
+    x: 6.05,
+    z: 1.1,
+    peran: 'eksekutor',
+    bawaan: true,
+    virtualStudio: true,
+    zona: 'video-studio',
+    jadwal: [
+      { mulai: '09:20', menit: 40, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'rakit animasi Remotion 9:16…' },
+      { mulai: '14:15', menit: 45, hari: [1, 2, 3, 4, 5], aktivitas: 'kerja', label: 'polish spring & render MP4 final…' },
+      { mulai: '20:00', menit: 90, hari: [1, 2, 3, 4, 5, 6, 7], aktivitas: 'belajar', label: 'riset motion Remotion deterministik…' },
+    ],
+  },
+] as const;
+
+/** Gabungan seluruh agen yang tampil sebagai meja & avatar 3D di kantor (agen inti + sudut Video Studio). */
+export const ALL_OFFICE_AGENTS: readonly Agen[] = [
+  ...AGEN,
+  ...STUDIO_AGENTS.filter((sa) => !AGEN.some((a) => a.key === sa.key)),
+];
 
 export interface JadwalEntry {
   agen: string[] | '*';
@@ -91,7 +146,7 @@ export interface JadwalEntry {
 
 /** Jadwal kerja (WIB). `agen: '*'` = semua agen. `hari` 1 = Senin … 7 = Minggu. `menit` = lama tampil. */
 export const JADWAL: JadwalEntry[] = [
-  ...AGEN.flatMap((a) =>
+  ...ALL_OFFICE_AGENTS.flatMap((a) =>
     (a.jadwal ?? []).map((j) => ({
       agen: [a.key] as string[],
       mulai: j.mulai,

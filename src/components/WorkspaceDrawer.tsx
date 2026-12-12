@@ -1,9 +1,16 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AGEN, RUANGAN, SLOT_MEJA, type Agen, type PeranAgen, type RoomKey } from '../config';
-import { AGENT_OUTPUTS, type AgentOutput, type OutputStatus } from '../lib/outputs';
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AGEN, RUANGAN, SLOT_MEJA, STUDIO_AGENTS, type Agen, type PeranAgen, type RoomKey } from '../config';
+import { AGENT_OUTPUTS, type AgentOutput, type ContentTrack, type OutputStatus } from '../lib/outputs';
 import type { DeskState } from '../office';
+import VideoStudioTab, { type StudioHandoffPayload, type StudioVnCues } from './VideoStudioTab';
 
-type TabKey = 'tugas' | 'keputusan' | 'hasil' | 'tim' | 'report';
+type TabKey = 'tugas' | 'keputusan' | 'hasil' | 'video' | 'tim' | 'report';
+
+export interface WorkspaceOpenIntent {
+  token: number;
+  tab: 'hasil' | 'video';
+  agentKey?: string;
+}
 
 interface BoardMetric {
   label: string;
@@ -18,18 +25,45 @@ interface BoardItem {
   text: string;
 }
 
+export interface CatalogTemplateItem {
+  id: string;
+  name: string;
+  category: string;
+  tier: string;
+}
+
+export interface CatalogStatus {
+  connected: boolean;
+  configuredPath?: string;
+  resolvedPath?: string;
+  templateCount: number;
+  packageCount: number;
+  premiumCount?: number;
+  occasionCount?: number;
+  interactiveCount?: number | null;
+  templates?: CatalogTemplateItem[];
+  syncedLaporan?: boolean;
+  error?: string;
+}
+
 interface WorkspaceDrawerProps {
   open: boolean;
   onClose: () => void;
   desks: readonly DeskState[];
   boardItems: readonly BoardItem[];
   boardMetrics: readonly BoardMetric[];
+  catalogStatus: CatalogStatus | null;
+  catalogLoading: boolean;
+  onRefreshCatalog: (manual?: boolean) => Promise<void>;
+  openIntent?: WorkspaceOpenIntent | null;
 }
 
 interface ExecuteApiResponse {
   ok: boolean;
   filePath: string;
   model: string;
+  fallbackUsed?: boolean;
+  deepReadTemplates?: string[];
   output: {
     path: string;
     filename: string;
@@ -38,6 +72,7 @@ interface ExecuteApiResponse {
     date: string;
     status: OutputStatus;
     summary: string;
+    contentTrack?: ContentTrack;
     body: string;
   };
 }
@@ -50,8 +85,31 @@ interface DecisionApiResponse {
   agent?: string;
   handoff?:
     | { mode: 'antigravity_coding'; targetAgent: 'wibi'; prompt: string }
-    | { mode: 'auto_document'; ok: true; targetAgent: string; filePath: string; title: string }
+    | { mode: 'studio_video'; templateId?: string }
+    | {
+        mode: 'auto_document';
+        ok: true;
+        targetAgent: string;
+        filePath: string;
+        title: string;
+        model?: string;
+        fallbackUsed?: boolean;
+        deepReadTemplates?: string[];
+        output?: ExecuteApiResponse['output'];
+      }
     | { mode: 'auto_document'; ok: false; targetAgent: string; error: string };
+}
+
+interface ActionBanner {
+  kind: 'approved' | 'handoff_done' | 'ray_wibi' | 'deep_read' | 'warn';
+  title: string;
+  detail?: string;
+  openDocPath?: string;
+  openDocLabel?: string;
+  openStudioDoc?: AgentOutput;
+  copyPrompt?: string;
+  copyLabel?: string;
+  deepReadTemplates?: string[];
 }
 
 const STATUS_LABEL: Record<OutputStatus, string> = {
@@ -60,11 +118,27 @@ const STATUS_LABEL: Record<OutputStatus, string> = {
   done: 'Selesai',
 };
 
-const AUTO_HANDOFF_NEXT: Record<string, { targetKey: string; suffix: string }> = {
-  trian: { targetKey: 'ray', suffix: 'Desain' },
-  rivan: { targetKey: 'salsa', suffix: 'Storyboard' },
-  salsa: { targetKey: 'ricko', suffix: 'Jadwal' },
+const TRACK_BADGE_LABEL: Record<ContentTrack, string> = {
+  'kamera-hp': '📱 Kamera HP',
+  remotion: '🎬 Remotion',
 };
+
+function getAutoHandoffNextForDoc(doc: Pick<AgentOutput, 'agent' | 'contentTrack'>): { targetKey: string; suffix: string } | null {
+  if (doc.agent === 'trian') return { targetKey: 'ray', suffix: 'Desain' };
+  if (doc.agent === 'rivan') {
+    return {
+      targetKey: 'salsa',
+      suffix: doc.contentTrack === 'kamera-hp' ? 'Storyboard Kamera HP' : 'Visual 4 Tahap Remotion',
+    };
+  }
+  if (doc.agent === 'salsa') {
+    if (doc.contentTrack === 'kamera-hp') {
+      return { targetKey: 'ricko', suffix: 'Jadwal Tayang' };
+    }
+    return { targetKey: 'adam', suffix: 'Paket Video 4 Segmen' };
+  }
+  return null;
+}
 
 const QUICK_TASKS: { agent: string; label: string; prompt: string }[] = [
   {
@@ -86,8 +160,209 @@ const QUICK_TASKS: { agent: string; label: string; prompt: string }[] = [
 
 const COLOR_SWATCHES = ['#e63963', '#ff6b6b', '#ff8fab', '#f4a261', '#9b5de5', '#3a86ff', '#2a9d8f', '#10b981', '#0ea5e9', '#f59e0b'];
 
-function buildWibiAntigravityPrompt(doc: Pick<AgentOutput, 'title' | 'path'>, rayName: string, wibiName: string): string {
-  return `Handoff Coding ${wibiName} (key: wibi) dari brief ${rayName} (key: ray) yang sudah disetujui: "${doc.title}" (${doc.path}). Baca brief tersebut secara lengkap, lalu implementasikan komponen template produksi di repo ../truelove-platform/ menggunakan Next.js 15, React 19, TypeScript strict, Custom CSS (scoped <style>, TANPA Tailwind CSS), Framer Motion 12, schema.json camelCase (hanya 5 tipe valid: text, textarea, date, media, music), <FloatingMusicPlayer />, dan saveWebsiteResponse (2-state anti-lockout). Daftarkan di config/templates.ts & lib/website-renderer.tsx, pastikan npm run db:seed & npx tsc --noEmit lulus, lalu catat ringkasannya di outputs/wibi/ dan sinkronkan src/laporan.json.`;
+const CATEGORY_LABELS: Record<string, string> = {
+  anniversary: 'Anniversary',
+  'love-letter': 'Love Letter',
+  birthday: 'Birthday',
+  'our-story': 'Our Story',
+  apology: 'Apology',
+  'date-invitation': 'Date Invitation',
+  proposal: 'Proposal',
+};
+
+function formatCategoryLabel(cat: string): string {
+  return CATEGORY_LABELS[cat.toLowerCase()] ?? cat.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const TEMPLATE_ID_MATCH_RE = /\b(dear-you|(?:anniversary|loveletter|surprise|ourstory|apology|date|proposal)-\d{2})\b/i;
+
+function resolveCatalogTemplateId(rawCandidate: string, templates: readonly CatalogTemplateItem[]): string {
+  const clean = rawCandidate.trim().toLowerCase();
+  if (!clean) return '';
+  if (templates.length === 0) return clean;
+  const exact = templates.find((t) => t.id.toLowerCase() === clean);
+  if (exact) return exact.id;
+  // Mis. Adam menulis "birthday-surprise-02" sedangkan ID katalog adalah "surprise-02"
+  const suffixMatch = templates.find((t) => clean.endsWith(t.id.toLowerCase()) || t.id.toLowerCase().endsWith(clean));
+  if (suffixMatch) return suffixMatch.id;
+  return clean;
+}
+
+function cleanCueLine(raw: string): string {
+  return raw
+    .replace(/^[-*>\d.)\s#]+/, '')
+    .replace(/\*\*/g, '')
+    .replace(/`/g, '')
+    .replace(/^["""'']+|["""'']+$/g, '')
+    .trim();
+}
+
+function extractAdamVideoBrief(
+  doc: AgentOutput,
+  templates: readonly CatalogTemplateItem[],
+  serverTemplateId?: string,
+): {
+  templateId: string;
+  templateTitle?: string;
+  hookText?: string;
+  highlights?: string[];
+  ctaTitle?: string;
+  ctaButton?: string;
+  cues: StudioVnCues;
+} {
+  const body = doc.body.replace(/\r\n/g, '\n');
+  const lines = body.split('\n');
+
+  // 1. Deteksi templateId (prioritas: templateCode eksplisit -> regex ID -> nama di katalog)
+  const codeMatch = body.match(/templateCode[^:\n]*:\s*[`"']?([a-z0-9][a-z0-9-]{1,40})[`"']?/i);
+  const regexMatch = `${doc.title}\n${doc.path}\n${body}`.match(TEMPLATE_ID_MATCH_RE);
+  let templateId = resolveCatalogTemplateId(codeMatch?.[1] || serverTemplateId || regexMatch?.[1] || '', templates);
+  if (!templateId && templates.length > 0) {
+    const lowerAll = `${doc.title} ${body}`.toLowerCase();
+    const byName = templates.find((t) => t.name.length >= 4 && lowerAll.includes(t.name.toLowerCase()));
+    if (byName) templateId = byName.id;
+  }
+
+  // 2. Ekstrak metadata copy (templateTitle, hookText, highlights, ctaTitle, ctaButton)
+  const pickMetaLine = (keyRe: RegExp): string | undefined => {
+    for (const line of lines) {
+      const m = line.match(keyRe);
+      if (m?.[1]) {
+        const val = cleanCueLine(m[1]);
+        if (val) return val;
+      }
+    }
+    return undefined;
+  };
+  const templateTitle = pickMetaLine(/templateTitle\**\s*:\**\s*(.+)$/i);
+  const hookText = pickMetaLine(/hookText\**\s*:\**\s*(.+)$/i);
+  const ctaTitle = pickMetaLine(/ctaTitle\**\s*:\**\s*(.+)$/i);
+  const ctaButton = pickMetaLine(/ctaButton\**\s*:\**\s*(.+)$/i);
+
+  const highlights: string[] = [];
+  const hlIdx = lines.findIndex((l) => /highlights\**\s*:/i.test(l));
+  if (hlIdx !== -1) {
+    for (let i = hlIdx + 1; i < lines.length && highlights.length < 3; i++) {
+      const cur = lines[i]!;
+      if (/^\s*[-*]\s*\*\*/.test(cur) || /^\s*#{1,4}\s+/.test(cur) || /^---/.test(cur.trim())) break;
+      if (/^\s*(?:\d+[.)]|[-*])\s+/.test(cur)) {
+        const cleaned = cleanCueLine(cur);
+        if (cleaned) highlights.push(cleaned);
+      }
+    }
+  }
+
+  // 3. Ekstrak 4 segmen naskah lisan VN (prioritas format [HOOK]/[DEMO]/[HIGHLIGHTS]/[CTA], fallback #### Segmen 1..4)
+  const bracketCues: Partial<Record<keyof StudioVnCues, string>> = {};
+  const bracketRe = /^\s*(?:#{1,5}\s*)?(?:\*\*)?\[(HOOK|DEMO|HIGHLIGHTS|CTA)\](?:\*\*)?\s*:?\s*(.*)$/i;
+  let activeBracket: keyof StudioVnCues | null = null;
+  const bracketBuf: Record<keyof StudioVnCues, string[]> = { hook: [], demo: [], highlights: [], cta: [] };
+
+  for (const line of lines) {
+    const m = line.match(bracketRe);
+    if (m) {
+      const key = m[1]!.toLowerCase() as keyof StudioVnCues;
+      activeBracket = key;
+      const inlineText = cleanCueLine(m[2] ?? '');
+      if (inlineText) bracketBuf[key].push(inlineText);
+      continue;
+    }
+    if (activeBracket) {
+      const trimmed = line.trim();
+      if (/^---+$/.test(trimmed) || /^#{1,4}\s+/.test(trimmed)) {
+        activeBracket = null;
+        continue;
+      }
+      if (trimmed) {
+        const cleaned = cleanCueLine(trimmed);
+        if (cleaned) bracketBuf[activeBracket].push(cleaned);
+      }
+    }
+  }
+  for (const k of ['hook', 'demo', 'highlights', 'cta'] as const) {
+    if (bracketBuf[k].length > 0) {
+      bracketCues[k] = bracketBuf[k].join(' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+
+  const segBlocks: Record<keyof StudioVnCues, string[]> = {
+    hook: [],
+    demo: [],
+    highlights: [],
+    cta: [],
+  };
+  let activeSeg: keyof StudioVnCues | null = null;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^#{2,5}\s+/.test(trimmed) || /^\*{2}segmen\s+\d/i.test(trimmed)) {
+      if (/segmen\s*1|\bhook\b/i.test(trimmed)) {
+        activeSeg = 'hook';
+        continue;
+      }
+      if (/segmen\s*2|\bdemo\b/i.test(trimmed)) {
+        activeSeg = 'demo';
+        continue;
+      }
+      if (/segmen\s*3|highlight|keunggulan/i.test(trimmed)) {
+        activeSeg = 'highlights';
+        continue;
+      }
+      if (/segmen\s*4|\bcta\b|penutup/i.test(trimmed)) {
+        activeSeg = 'cta';
+        continue;
+      }
+      if (/^#{2,3}\s+/.test(trimmed)) {
+        activeSeg = null;
+      }
+    }
+    if (activeSeg && trimmed) {
+      segBlocks[activeSeg].push(trimmed);
+    }
+  }
+
+  const pickCueFromBlock = (blockLines: string[], fallback?: string): string => {
+    const audioLine = blockLines.find((l) => /(audio|vn\s*ceo|voice\s*over|\bvo\b|narasi|dialog|skrip)/i.test(l));
+    if (audioLine) {
+      const afterColon = audioLine.split(':').slice(1).join(':').trim();
+      const cleaned = cleanCueLine(afterColon || audioLine);
+      if (cleaned) return cleaned;
+    }
+    const textLine = blockLines.find((l) => /(teks\s*on-?screen|caption|layar)/i.test(l));
+    if (textLine) {
+      const afterColon = textLine.split(':').slice(1).join(':').trim();
+      const cleaned = cleanCueLine(afterColon || textLine);
+      if (cleaned) return cleaned;
+    }
+    const firstNonVisual = blockLines.find((l) => !/^[-*]\s*\*\*visual/i.test(l));
+    if (firstNonVisual) return cleanCueLine(firstNonVisual);
+    return fallback ?? '';
+  };
+
+  const cues: StudioVnCues = {
+    hook: bracketCues.hook || pickCueFromBlock(segBlocks.hook, hookText || doc.summary),
+    demo: bracketCues.demo || pickCueFromBlock(segBlocks.demo, 'Tunjukkan live demo interaktif di layar HP & alur tombol pembukanya.'),
+    highlights: bracketCues.highlights || pickCueFromBlock(segBlocks.highlights, highlights.join(' · ')),
+    cta: bracketCues.cta || pickCueFromBlock(segBlocks.cta, ctaTitle ? `${ctaTitle}${ctaButton ? ` — ${ctaButton}` : ''}` : 'Cek link di bio sekarang!'),
+  };
+
+  return {
+    templateId,
+    templateTitle,
+    hookText: hookText || cues.hook.slice(0, 110),
+    highlights: highlights.length > 0 ? highlights : undefined,
+    ctaTitle: ctaTitle || undefined,
+    ctaButton: ctaButton || undefined,
+    cues,
+  };
+}
+
+function buildWibiAntigravityPrompt(
+  doc: Pick<AgentOutput, 'title' | 'path'>,
+  rayName: string,
+  wibiName: string,
+  webPathLabel = '../truelove',
+): string {
+  return `Handoff Coding ${wibiName} (key: wibi) dari brief ${rayName} (key: ray) yang sudah disetujui: "${doc.title}" (${doc.path}). Baca brief tersebut secara lengkap, lalu implementasikan komponen template produksi di repo web TRUELOVE (${webPathLabel}) menggunakan Next.js 15, React 19, TypeScript strict, Custom CSS (scoped <style>, TANPA Tailwind CSS), Framer Motion 12, dan 4 guardrails wajib GEMINI.md: (1) key wajib receiverName, heroTitle, eventDate konsisten di config/schema/demo; (2) struktur standar schema.fields; (3) guard website.status === 'published' (kecuali /demo/[templateId] atau preview pemilik); (4) mount awal <FloatingMusicPlayer /> sejak tampilan pembuka + saveWebsiteResponse 2-state anti-lockout. Daftarkan di config/templates.ts & lib/website-renderer.tsx, pastikan npm run db:seed & npx tsc --noEmit lulus, lalu catat ringkasannya di outputs/wibi/ dan sinkronkan src/laporan.json.`;
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -332,20 +607,34 @@ function renderMarkdown(markdown: string): ReactNode[] {
 
 /* ---------- Komponen Sidebar Drawer HQ Workspace ---------- */
 
-export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boardMetrics }: WorkspaceDrawerProps) {
+const WorkspaceDrawer = memo(function WorkspaceDrawer({
+  open,
+  onClose,
+  desks,
+  boardItems,
+  boardMetrics,
+  catalogStatus,
+  catalogLoading,
+  onRefreshCatalog,
+  openIntent,
+}: WorkspaceDrawerProps) {
   const [tab, setTab] = useState<TabKey>('keputusan');
   const [agentFilter, setAgentFilter] = useState<string>('all');
   const [selectedDocPath, setSelectedDocPath] = useState<string | null>(null);
+  const [studioHandoff, setStudioHandoff] = useState<StudioHandoffPayload | null>(null);
   const [liveOutputs, setLiveOutputs] = useState<AgentOutput[]>([]);
   const [toast, setToast] = useState<{ msg: string; kind: 'ok' | 'err' } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [handoffLoadingLabel, setHandoffLoadingLabel] = useState<string | null>(null);
   const [reviseTarget, setReviseTarget] = useState<string | null>(null);
   const [reviseNote, setReviseNote] = useState('');
-  const [wibiHandoffBanner, setWibiHandoffBanner] = useState<{ title: string; path: string; prompt: string } | null>(null);
+  const [actionBanner, setActionBanner] = useState<ActionBanner | null>(null);
 
-  // State tab Beri Tugas (AI Eksekutor Gemini)
+  // State tab Beri Tugas (AI Eksekutor Gemini + On-Demand Deep Read + Jalur Konten Rivan/Emed)
   const [taskAgent, setTaskAgent] = useState<string>('rivan');
+  const [taskContentTrack, setTaskContentTrack] = useState<ContentTrack>('remotion');
+  const [taskTemplateId, setTaskTemplateId] = useState<string>('');
   const [taskInput, setTaskInput] = useState('');
   const [taskError, setTaskError] = useState<string | null>(null);
 
@@ -366,15 +655,17 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   const toastTimer = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open]);
 
   useEffect(() => {
     return () => {
@@ -382,11 +673,24 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
     };
   }, []);
 
-  // Lookup langsung ke AGEN (src/data/agents.json) agar perubahan nama/warna/tugas di Kelola Tim selalu sinkron
-  const agentMap = new Map<string, Agen>(AGEN.map((a) => [a.key, a]));
+  // Sinkronisasi klik avatar/meja 3D -> buka langsung profil/hasil agen atau Studio Video
+  useEffect(() => {
+    if (!openIntent) return;
+    setTab(openIntent.tab);
+    if (openIntent.tab === 'hasil') {
+      setAgentFilter(openIntent.agentKey ?? 'all');
+      setSelectedDocPath(null);
+    }
+  }, [openIntent]);
+
+  // Lookup langsung ke AGEN (meja 3D) + STUDIO_AGENTS (Adam & Fathan virtual studio agar aman WebGL)
+  const allWorkspaceAgents = [...AGEN, ...STUDIO_AGENTS.filter((sa) => !AGEN.some((a) => a.key === sa.key))];
+  const agentMap = new Map<string, Pick<Agen, 'key' | 'nama' | 'tugas' | 'ruang' | 'warna' | 'peran'>>(
+    allWorkspaceAgents.map((a) => [a.key, a]),
+  );
   const getAgentName = (key: string, fallback?: string) => agentMap.get(key)?.nama ?? fallback ?? key;
   const getAgentColor = (key: string, fallback = '#e63963') => agentMap.get(key)?.warna ?? fallback;
-  const executableAgents = AGEN.filter((a) => a.key !== 'wibi');
+  const executableAgents = allWorkspaceAgents.filter((a) => a.key !== 'wibi');
   const roomMap = new Map<RoomKey, string>(RUANGAN.map((r) => [r.key, r.label]));
   const roomCounts: Record<RoomKey, number> = { bizdev: 0, keuangan: 0, studio: 0 };
   for (const a of AGEN) roomCounts[a.ruang] = (roomCounts[a.ruang] ?? 0) + 1;
@@ -396,13 +700,16 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
   const wibiName = getAgentName('wibi', 'Wibi');
   const rivanName = getAgentName('rivan', 'Rivan');
   const salsaName = getAgentName('salsa', 'Salsa');
-  const rickoName = getAgentName('ricko', 'Ricko');
+  const adamName = getAgentName('adam', 'Adam');
+  const trueloveWebPathLabel = catalogStatus?.connected && catalogStatus.resolvedPath
+    ? catalogStatus.resolvedPath
+    : catalogStatus?.configuredPath || '../truelove';
 
   // Gabungkan hasil HMR AGENT_OUTPUTS dengan cache liveOutputs agar dokumen baru langsung terbuka instan
   const allOutputs = useMemo(() => {
     const byPath = new Map<string, AgentOutput>();
-    for (const o of liveOutputs) byPath.set(o.path, o);
     for (const o of AGENT_OUTPUTS) byPath.set(o.path, o);
+    for (const o of liveOutputs) byPath.set(o.path, o);
     return [...byPath.values()].sort((a, b) => {
       const dateCmp = b.date.localeCompare(a.date);
       if (dateCmp !== 0) return dateCmp;
@@ -437,6 +744,17 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
     window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 2000);
   };
 
+  const groupedTemplates = useMemo(() => {
+    const groups = new Map<string, CatalogTemplateItem[]>();
+    for (const t of catalogStatus?.templates ?? []) {
+      const cat = t.category || 'general';
+      const list = groups.get(cat) ?? [];
+      list.push(t);
+      groups.set(cat, list);
+    }
+    return [...groups.entries()];
+  }, [catalogStatus?.templates]);
+
   const handleRunAgentTask = async (e: FormEvent) => {
     e.preventDefault();
     if (!taskInput.trim()) {
@@ -449,6 +767,8 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
       const res = await postLocalApi<ExecuteApiResponse>('/api/local/execute', {
         agentKey: taskAgent,
         task: taskInput.trim(),
+        templateId: taskTemplateId || undefined,
+        contentTrack: taskAgent === 'rivan' || taskAgent === 'salsa' ? taskContentTrack : undefined,
       });
       const createdDoc: AgentOutput = {
         ...res.output,
@@ -458,11 +778,67 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
       setTaskInput('');
       setSelectedDocPath(createdDoc.path);
       setTab('hasil');
-      showToast(`✓ ${agentMap.get(taskAgent)?.nama ?? taskAgent} selesai! Dokumen baru dibuka.`);
+      const deepIds = res.deepReadTemplates ?? [];
+      if (deepIds.length > 0) {
+        setActionBanner({
+          kind: 'deep_read',
+          title: `${getAgentName(taskAgent)} selesai membuat dokumen (${res.model}${res.fallbackUsed ? ' · fallback' : ''}).`,
+          detail: createdDoc.title,
+          deepReadTemplates: deepIds,
+        });
+      }
+      showToast(
+        `✓ ${getAgentName(taskAgent)} selesai (${res.model}${res.fallbackUsed ? ' · fallback' : ''})${
+          deepIds.length ? ` · Kode dibaca: ${deepIds.join(', ')}` : ''
+        }!`,
+      );
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal menjalankan agen.';
       setTaskError(message);
       showToast(message, 'err');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleDocAiRevise = async (doc: AgentOutput, note: string) => {
+    const trimmed = note.trim();
+    if (!trimmed) {
+      showToast('Isi catatan revisi singkat terlebih dahulu.', 'err');
+      return;
+    }
+    const key = `revise-ai-${doc.path}`;
+    setBusyKey(key);
+    try {
+      const res = await postLocalApi<ExecuteApiResponse>('/api/local/revise', {
+        filePath: doc.path,
+        note: trimmed,
+      });
+      const updatedDoc: AgentOutput = {
+        ...res.output,
+        raw: res.output.body,
+      };
+      setLiveOutputs((prev) => [updatedDoc, ...prev.filter((x) => x.path !== updatedDoc.path)]);
+      setReviseTarget(null);
+      setReviseNote('');
+      setSelectedDocPath(updatedDoc.path);
+      setTab('hasil');
+      const deepIds = res.deepReadTemplates ?? [];
+      if (deepIds.length > 0) {
+        setActionBanner({
+          kind: 'deep_read',
+          title: `Dokumen ditulis ulang oleh AI (${res.model}${res.fallbackUsed ? ' · fallback' : ''}).`,
+          detail: updatedDoc.title,
+          deepReadTemplates: deepIds,
+        });
+      }
+      showToast(
+        `✓ Dokumen "${updatedDoc.title}" ditulis ulang AI (${res.model}${res.fallbackUsed ? ' · fallback' : ''})${
+          deepIds.length ? ` · Kode dibaca: ${deepIds.join(', ')}` : ''
+        }!`,
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menjalankan revisi otomatis AI.', 'err');
     } finally {
       setBusyKey(null);
     }
@@ -476,6 +852,11 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
       return;
     }
     setBusyKey(key);
+    if (action === 'approve' && autoHandoff) {
+      const nextCfg = getAutoHandoffNextForDoc(doc);
+      const nextLabel = nextCfg ? getAgentName(nextCfg.targetKey) : 'agen berikutnya';
+      setHandoffLoadingLabel(`Menyetujui & menjalankan estafet ke ${nextLabel}…`);
+    }
     try {
       const res = await postLocalApi<DecisionApiResponse>('/api/local/decision', {
         filePath: doc.path,
@@ -486,28 +867,153 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
       setReviseTarget(null);
       setReviseNote('');
 
-      // Sinkronkan status di cache liveOutputs jika ada
       if (action === 'approve') {
-        setLiveOutputs((prev) => prev.map((x) => (x.path === doc.path ? { ...x, status: 'approved' } : x)));
+        setLiveOutputs((prev) => {
+          const exists = prev.some((x) => x.path === doc.path);
+          if (exists) return prev.map((x) => (x.path === doc.path ? { ...x, status: 'approved' } : x));
+          return [{ ...doc, status: 'approved' }, ...prev];
+        });
       }
 
       if (res.handoff?.mode === 'antigravity_coding') {
-        setWibiHandoffBanner({ title: doc.title, path: doc.path, prompt: res.handoff.prompt });
-        showToast(`✓ Brief ${rayName} disetujui! Salin prompt Handoff ${wibiName} ke Antigravity.`);
+        setActionBanner({
+          kind: 'ray_wibi',
+          title: `Brief ${rayName} disetujui! Lanjutkan implementasi ${wibiName} di workspace truelove.`,
+          detail: doc.title,
+          copyPrompt: res.handoff.prompt,
+          copyLabel: `Copy Prompt Handoff ${wibiName}`,
+          openDocPath: doc.path,
+          openDocLabel: 'Buka di Hasil Agen',
+        });
+        showToast(`✓ Brief ${rayName} disetujui! Siap handoff ke ${wibiName}.`);
+      } else if (res.handoff?.mode === 'studio_video') {
+        setActionBanner({
+          kind: 'approved',
+          title: `Paket video ${adamName} disetujui! Siap lanjut produksi di Studio Video.`,
+          detail: res.handoff.templateId ? `Template terdeteksi: ${res.handoff.templateId}` : doc.title,
+          openStudioDoc: { ...doc, status: 'approved' },
+          openDocPath: doc.path,
+          openDocLabel: 'Baca Naskah',
+        });
+        showToast(`✓ Paket video ${adamName} disetujui! Siap lanjut ke Studio Video.`);
       } else if (res.handoff?.mode === 'auto_document') {
         const nextName = getAgentName(res.handoff.targetAgent);
         if (res.handoff.ok) {
-          showToast(`✓ Disetujui & ${nextName} membuat: "${res.handoff.title}"`);
-          setSelectedDocPath(res.handoff.filePath);
-          setTab('hasil');
+          if (res.handoff.output) {
+            const newDoc: AgentOutput = { ...res.handoff.output, raw: res.handoff.output.body };
+            setLiveOutputs((prev) => [newDoc, ...prev.filter((x) => x.path !== newDoc.path)]);
+          }
+          const deepIds = res.handoff.deepReadTemplates ?? [];
+          setActionBanner({
+            kind: 'handoff_done',
+            title: `Estafet selesai! ${nextName} telah membuat: ${res.handoff.title}`,
+            detail: res.handoff.model ? `Model: ${res.handoff.model}${res.handoff.fallbackUsed ? ' (fallback)' : ''}` : undefined,
+            openDocPath: res.handoff.filePath,
+            openDocLabel: 'Buka Dokumen Baru',
+            deepReadTemplates: deepIds,
+          });
+          showToast(`✓ Estafet ke ${nextName} selesai!`);
         } else {
-          showToast(`Dokumen disetujui, tapi handoff ke ${nextName} gagal: ${res.handoff.error}`, 'err');
+          setActionBanner({
+            kind: 'warn',
+            title: `Disetujui! Namun estafet otomatis ke ${nextName} gagal.`,
+            detail: res.handoff.error,
+            openDocPath: doc.path,
+            openDocLabel: 'Buka di Hasil Agen',
+          });
+          showToast(`Disetujui, tapi estafet ke ${nextName} gagal: ${res.handoff.error}`, 'err');
         }
+      } else if (action === 'approve') {
+        setActionBanner({
+          kind: 'approved',
+          title: 'Disetujui! Dokumen dipindahkan ke arsip Hasil Agen.',
+          detail: doc.title,
+          openDocPath: doc.path,
+          openDocLabel: 'Buka di Hasil Agen',
+        });
+        showToast(`✓ "${doc.title}" disetujui!`);
       } else {
-        showToast(action === 'approve' ? `✓ "${doc.title}" disetujui!` : '✓ Catatan revisi disimpan ke dokumen & laporan.');
+        showToast('✓ Catatan revisi disimpan ke dokumen & laporan.');
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal menyimpan keputusan.', 'err');
+    } finally {
+      setBusyKey(null);
+      setHandoffLoadingLabel(null);
+    }
+  };
+
+  const handleApproveAdamToStudio = async (doc: AgentOutput, skipApprove = false) => {
+    const key = `adam-studio-${doc.path}`;
+    setBusyKey(key);
+    try {
+      let serverTemplateId: string | undefined;
+      if (!skipApprove && doc.status === 'waiting_approval') {
+        const res = await postLocalApi<DecisionApiResponse>('/api/local/decision', {
+          filePath: doc.path,
+          action: 'approve',
+          autoHandoff: false,
+        });
+        if (res.handoff?.mode === 'studio_video') {
+          serverTemplateId = res.handoff.templateId;
+        }
+        setLiveOutputs((prev) => {
+          const exists = prev.some((x) => x.path === doc.path);
+          if (exists) return prev.map((x) => (x.path === doc.path ? { ...x, status: 'approved' } : x));
+          return [{ ...doc, status: 'approved' }, ...prev];
+        });
+      }
+
+      const brief = extractAdamVideoBrief(doc, catalogStatus?.templates ?? [], serverTemplateId);
+      const matchedTpl = (catalogStatus?.templates ?? []).find((t) => t.id === brief.templateId);
+
+      // Ekstrak palet warna template otomatis + sinkronkan metadata & naskah 4 adegan Adam ke timeline-data.json
+      try {
+        if (brief.templateId) {
+          await postLocalApi('/api/local/video/select-template', {
+            templateId: brief.templateId,
+            templateTitle: brief.templateTitle || matchedTpl?.name,
+          });
+        }
+        await postLocalApi('/api/local/video/update-timeline', {
+          ...(brief.templateId ? { templateCode: brief.templateId } : {}),
+          ...(brief.templateTitle || matchedTpl?.name ? { templateTitle: brief.templateTitle || matchedTpl?.name } : {}),
+          ...(brief.hookText ? { hookText: brief.hookText } : {}),
+          ...(brief.highlights ? { highlights: brief.highlights } : {}),
+          ...(brief.ctaTitle ? { ctaTitle: brief.ctaTitle } : {}),
+          ...(brief.ctaButton ? { ctaButton: brief.ctaButton } : {}),
+          scriptSegments: brief.cues,
+        });
+      } catch {
+        /* abaikan bila hanya preview statis */
+      }
+
+      setReviseTarget(null);
+      setReviseNote('');
+      setStudioHandoff({
+        token: Date.now(),
+        templateId: brief.templateId || undefined,
+        sourceTitle: doc.title,
+        sourceFilename: doc.filename,
+        cues: brief.cues,
+      });
+      setTab('video');
+      setActionBanner({
+        kind: 'handoff_done',
+        title: skipApprove
+          ? `Naskah 4 segmen ${adamName} dimuat ke Studio Video.`
+          : `Naskah ${adamName} disetujui & dimuat ke Studio Video!`,
+        detail: brief.templateId
+          ? `Template aktif: ${brief.templateId} · cue 4 segmen VN CEO siap dibaca di bawah.`
+          : 'Cue 4 segmen VN CEO dari Adam siap dibaca di bawah.',
+      });
+      showToast(
+        brief.templateId
+          ? `🎬 Lanjut ke Studio Video (${brief.templateId})!`
+          : '🎬 Naskah 4 segmen Adam dimuat ke Studio Video!',
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal melanjutkan naskah Adam ke Studio Video.', 'err');
     } finally {
       setBusyKey(null);
     }
@@ -627,9 +1133,36 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
     <div className="ko-ws-backdrop" role="presentation" onClick={onClose}>
       <aside className="ko-ws" role="dialog" aria-modal="true" aria-label="HQ Workspace TRUELOVE" onClick={(e) => e.stopPropagation()}>
         <header className="ko-ws-head">
-          <div>
+          <div className="ko-ws-head-main">
             <h2>HQ Workspace</h2>
-            <p>TRUELOVE · {AGEN.length} Agen · Hybrid AI Executor</p>
+            <p>TRUELOVE · {allWorkspaceAgents.length} Agen · Hybrid AI Executor</p>
+            {catalogStatus && (
+              <div className="ko-ws-cat-row">
+                <span
+                  className={`ko-ws-cat-badge${catalogStatus.connected ? ' is-ok' : ' is-warn'}`}
+                  title={
+                    catalogStatus.connected
+                      ? `Read-only terhubung ke ${catalogStatus.resolvedPath} (${catalogStatus.templateCount} template, ${catalogStatus.packageCount} paket)`
+                      : `${catalogStatus.error || 'TRUELOVE_WEB_PATH belum ketemu'} (${catalogStatus.resolvedPath ?? '../truelove'})`
+                  }
+                >
+                  <i />
+                  {catalogStatus.connected
+                    ? `Katalog TRUELOVE: ${catalogStatus.templateCount} template terhubung`
+                    : 'Katalog TRUELOVE belum terhubung (fallback GEMINI.md)'}
+                </span>
+                <button
+                  type="button"
+                  className="ko-ws-cat-refresh"
+                  disabled={catalogLoading}
+                  onClick={() => void onRefreshCatalog(true)}
+                  aria-label="Muat ulang status katalog TRUELOVE"
+                  title="Muat ulang status katalog"
+                >
+                  {catalogLoading ? '…' : '↻'}
+                </button>
+              </div>
+            )}
           </div>
           <button type="button" className="ko-ws-close" onClick={onClose} aria-label="Tutup HQ Workspace">
             ✕
@@ -669,12 +1202,21 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
           <button
             type="button"
             role="tab"
+            aria-selected={tab === 'video'}
+            className={tab === 'video' ? 'is-active' : undefined}
+            onClick={() => setTab('video')}
+          >
+            Studio Video
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'tim'}
             className={tab === 'tim' ? 'is-active' : undefined}
             onClick={() => setTab('tim')}
           >
             Tim
-            <span className="ko-ws-pill">{AGEN.length}</span>
+            <span className="ko-ws-pill">{allWorkspaceAgents.length}</span>
           </button>
           <button
             type="button"
@@ -688,6 +1230,71 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
         </nav>
 
         <div className="ko-ws-body">
+          {handoffLoadingLabel && (
+            <div className="ko-ws-feedback-banner is-loading" role="status" aria-live="polite">
+              <span className="ko-ws-spin is-dark" aria-hidden="true" />
+              <span>{handoffLoadingLabel}</span>
+            </div>
+          )}
+
+          {actionBanner && !handoffLoadingLabel && (
+            <section className={`ko-ws-feedback-banner is-${actionBanner.kind}`} role="status" aria-live="polite">
+              <div className="ko-ws-card-top">
+                <strong>{actionBanner.title}</strong>
+                <button
+                  type="button"
+                  className="ko-ws-x-mini"
+                  onClick={() => setActionBanner(null)}
+                  aria-label="Tutup notifikasi"
+                >
+                  ✕
+                </button>
+              </div>
+              {actionBanner.detail && <p className="ko-ws-summary">{actionBanner.detail}</p>}
+              {actionBanner.deepReadTemplates && actionBanner.deepReadTemplates.length > 0 && (
+                <div className="ko-ws-deep-tags">
+                  <span className="ko-ws-deep-pill">Kode dibaca: {actionBanner.deepReadTemplates.join(', ')}</span>
+                </div>
+              )}
+              {(actionBanner.copyPrompt || actionBanner.openDocPath || actionBanner.openStudioDoc) && (
+                <div className="ko-ws-actions">
+                  {actionBanner.openStudioDoc && (
+                    <button
+                      type="button"
+                      className="is-primary"
+                      onClick={() => void handleApproveAdamToStudio(actionBanner.openStudioDoc!, true)}
+                    >
+                      🎬 Lanjut ke Studio Video
+                    </button>
+                  )}
+                  {actionBanner.copyPrompt && (
+                    <button
+                      type="button"
+                      className="is-antigravity"
+                      onClick={() =>
+                        triggerCopy('banner-wibi', actionBanner.copyPrompt!, actionBanner.copyLabel || `Prompt Handoff ${wibiName}`)
+                      }
+                    >
+                      {copiedId === 'banner-wibi' ? '✓ Tersalin!' : actionBanner.copyLabel || `Copy Prompt Handoff ${wibiName}`}
+                    </button>
+                  )}
+                  {actionBanner.openDocPath && (
+                    <button
+                      type="button"
+                      className={actionBanner.copyPrompt || actionBanner.openStudioDoc ? 'is-ghost' : 'is-primary'}
+                      onClick={() => {
+                        setSelectedDocPath(actionBanner.openDocPath!);
+                        setTab('hasil');
+                      }}
+                    >
+                      {actionBanner.openDocLabel || 'Buka di Hasil Agen'}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* TAB 1: BERI TUGAS (AI EKSEKUTOR GEMINI FLASH) */}
           {tab === 'tugas' && (
             <div className="ko-ws-stack">
@@ -720,6 +1327,60 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                       ))}
                     </div>
                     {activeTaskAgent && <p className="ko-ws-role">{activeTaskAgent.tugas}</p>}
+                  </div>
+
+                  {(taskAgent === 'rivan' || taskAgent === 'salsa') && (
+                    <div className="ko-ws-field">
+                      <label>Jalur Konten ({activeTaskAgent?.nama ?? taskAgent})</label>
+                      <div className="ko-ws-track-grid" role="radiogroup" aria-label="Pilih jalur konten">
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={taskContentTrack === 'kamera-hp'}
+                          className={`ko-ws-track-pick${taskContentTrack === 'kamera-hp' ? ' is-selected' : ''}`}
+                          disabled={busyKey === 'execute-task'}
+                          onClick={() => setTaskContentTrack('kamera-hp')}
+                        >
+                          <strong>📱 Syuting Kamera HP (Organik)</strong>
+                          <small>Bebas POV nyata · estafet {salsaName} → Ricko</small>
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={taskContentTrack === 'remotion'}
+                          className={`ko-ws-track-pick${taskContentTrack === 'remotion' ? ' is-selected' : ''}`}
+                          disabled={busyKey === 'execute-task'}
+                          onClick={() => setTaskContentTrack('remotion')}
+                        >
+                          <strong>🎬 Produksi Remotion (Studio Video)</strong>
+                          <small>4 tahap mockup HP · estafet {salsaName} → {adamName}</small>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="ko-ws-field">
+                    <label htmlFor="ceo-task-template">Fokus Template (Opsional)</label>
+                    <select
+                      id="ceo-task-template"
+                      disabled={busyKey === 'execute-task'}
+                      value={taskTemplateId}
+                      onChange={(e) => setTaskTemplateId(e.target.value)}
+                    >
+                      <option value="">Umum / Tanpa Template Spesifik</option>
+                      {groupedTemplates.map(([cat, list]) => (
+                        <optgroup key={cat} label={`${formatCategoryLabel(cat)} (${list.length})`}>
+                          {list.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.id} — {t.name} ({t.tier === 'premium' ? 'Premium' : 'Standard'})
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <small className="ko-ws-hint">
+                      Saat dipilih (atau ID template disebut di instruksi), AI otomatis membaca <code>config.ts</code>, <code>schema.json</code> &amp; JSX <code>index.tsx</code> secara read-only.
+                    </small>
                   </div>
 
                   <div className="ko-ws-field">
@@ -782,10 +1443,10 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                 </div>
                 <div className="ko-ws-callout">
                   <p>
-                    <strong>Rantai Dokumen Otomatis:</strong> Approve dokumen <b>{trianName} → {rayName}</b>, <b>{rivanName} → {salsaName}</b>, dan <b>{salsaName} → {rickoName}</b> dapat langsung menugaskan agen berikutnya di tab <b>Keputusan</b>.
+                    <strong>Rantai Dokumen Otomatis (1 Tahap):</strong> Approve <b>{trianName} → {rayName}</b>, <b>{rivanName} → {salsaName}</b> (mewarisi jalur konten), lalu dari <b>{salsaName}</b>: jalur <code>kamera-hp</code> langsung menuju <b>Ricko</b> (lewati {adamName}), sedangkan jalur <code>remotion</code> menuju <b>{adamName} → Studio Video</b>.
                   </p>
                   <p>
-                    <strong>Batas Aman Coding ({wibiName}):</strong> Penulisan kode produksi di <code>../truelove-platform</code> tidak dijalankan via API Key — gunakan tombol <b>Copy Handoff {wibiName} (Antigravity)</b> pada brief {rayName} yang disetujui.
+                    <strong>Batas Aman Coding ({wibiName}):</strong> Penulisan kode produksi di <code>{trueloveWebPathLabel}</code> tidak dijalankan via API Key — gunakan tombol <b>Copy Handoff {wibiName} (Antigravity)</b> pada brief {rayName} yang disetujui.
                   </p>
                 </div>
               </section>
@@ -795,32 +1456,6 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
           {/* TAB 2: KEPUTUSAN SAYA (APPROVE, APPROVE & LANJUT, HANDOFF WIBI, REVISI) */}
           {tab === 'keputusan' && (
             <div className="ko-ws-stack">
-              {wibiHandoffBanner && (
-                <section className="ko-ws-handoff-card">
-                  <div className="ko-ws-card-top">
-                    <span className="ko-ws-status" data-status="approved">
-                      ✓ Brief {rayName} Disetujui · Siap Coding Antigravity
-                    </span>
-                    <button type="button" className="ko-ws-x-mini" onClick={() => setWibiHandoffBanner(null)} aria-label="Tutup banner handoff">
-                      ✕
-                    </button>
-                  </div>
-                  <h4>{wibiHandoffBanner.title}</h4>
-                  <p className="ko-ws-summary">
-                    Coding produksi di <code>../truelove-platform</code> tetap dijalankan oleh Antigravity. Salin prompt handoff {wibiName} di bawah lalu paste ke Antigravity:
-                  </p>
-                  <div className="ko-ws-actions">
-                    <button
-                      type="button"
-                      className="is-antigravity"
-                      onClick={() => triggerCopy('banner-wibi', wibiHandoffBanner.prompt, `Prompt Handoff ${wibiName} (Antigravity)`)}
-                    >
-                      {copiedId === 'banner-wibi' ? '✓ Tersalin!' : `Copy Prompt Handoff ke Antigravity (${wibiName})`}
-                    </button>
-                  </div>
-                </section>
-              )}
-
               <section className="ko-ws-section">
                 <div className="ko-ws-sec-head">
                   <h3>Menunggu Approval Dokumen</h3>
@@ -834,12 +1469,15 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                       const ag = agentMap.get(doc.agent);
                       const targetId = `doc:${doc.path}`;
                       const isRevising = reviseTarget === targetId;
-                      const autoNext = AUTO_HANDOFF_NEXT[doc.agent];
+                      const autoNext = getAutoHandoffNextForDoc(doc);
                       const isRay = doc.agent === 'ray';
+                      const isAdam = doc.agent === 'adam';
                       const isBusy =
                         busyKey === `approve-${doc.path}` ||
                         busyKey === `approve-auto-${doc.path}` ||
-                        busyKey === `revise-${doc.path}`;
+                        busyKey === `adam-studio-${doc.path}` ||
+                        busyKey === `revise-${doc.path}` ||
+                        busyKey === `revise-ai-${doc.path}`;
                       const wibiCopyId = `wibi-copy-${doc.path}`;
                       return (
                         <li key={doc.path} className="ko-ws-card">
@@ -848,9 +1486,16 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                               <i />
                               {ag?.nama ?? doc.agent}
                             </span>
-                            <span className="ko-ws-status" data-status={doc.status}>
-                              {STATUS_LABEL[doc.status]}
-                            </span>
+                            <div className="ko-ws-badges">
+                              {doc.contentTrack && (
+                                <span className="ko-ws-status" data-status="done">
+                                  {TRACK_BADGE_LABEL[doc.contentTrack]}
+                                </span>
+                              )}
+                              <span className="ko-ws-status" data-status={doc.status}>
+                                {STATUS_LABEL[doc.status]}
+                              </span>
+                            </div>
                           </div>
                           <h4>{doc.title}</h4>
                           <p className="ko-ws-summary">{doc.summary}</p>
@@ -867,6 +1512,23 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                             >
                               {busyKey === `approve-${doc.path}` ? 'Menyimpan…' : '✓ Approve'}
                             </button>
+                            {isAdam && (
+                              <button
+                                type="button"
+                                className="is-primary"
+                                disabled={isBusy}
+                                onClick={() => void handleApproveAdamToStudio(doc, false)}
+                              >
+                                {busyKey === `adam-studio-${doc.path}` ? (
+                                  <>
+                                    <span className="ko-ws-spin" aria-hidden="true" />
+                                    Menyiapkan Studio Video…
+                                  </>
+                                ) : (
+                                  '🎬 Approve & Lanjut ke Studio Video'
+                                )}
+                              </button>
+                            )}
                             {autoNext && (
                               <button
                                 type="button"
@@ -891,7 +1553,7 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                                 onClick={() =>
                                   triggerCopy(
                                     wibiCopyId,
-                                    buildWibiAntigravityPrompt(doc, rayName, wibiName),
+                                    buildWibiAntigravityPrompt(doc, rayName, wibiName, trueloveWebPathLabel),
                                     `Prompt Handoff ${wibiName} (Antigravity)`,
                                   )
                                 }
@@ -917,20 +1579,35 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                             <div className="ko-ws-revise-box">
                               <textarea
                                 rows={2}
-                                placeholder="Tulis catatan revisi singkat untuk agen…"
+                                disabled={isBusy}
+                                placeholder="Tulis catatan revisi singkat dari CEO (mis. ganti tone lebih hangat, tambah 1 contoh hook)…"
                                 value={reviseNote}
                                 onChange={(e) => setReviseNote(e.target.value)}
                               />
                               <div className="ko-ws-actions">
                                 <button
                                   type="button"
-                                  className="is-primary"
+                                  className="is-primary ko-ws-run-btn"
+                                  disabled={isBusy}
+                                  onClick={() => handleDocAiRevise(doc, reviseNote)}
+                                >
+                                  {busyKey === `revise-ai-${doc.path}` ? (
+                                    <>
+                                      <span className="ko-ws-spin" aria-hidden="true" />
+                                      Menulis ulang (AI)…
+                                    </>
+                                  ) : (
+                                    '✦ Revisi Otomatis (AI)'
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
                                   disabled={isBusy}
                                   onClick={() => handleDocDecision(doc, 'revise', { note: reviseNote })}
                                 >
-                                  {busyKey === `revise-${doc.path}` ? 'Mengirim…' : 'Kirim Revisi'}
+                                  {busyKey === `revise-${doc.path}` ? 'Menyimpan…' : 'Simpan Catatan Saja'}
                                 </button>
-                                <button type="button" className="is-ghost" onClick={() => setReviseTarget(null)}>
+                                <button type="button" className="is-ghost" disabled={isBusy} onClick={() => setReviseTarget(null)}>
                                   Batal
                                 </button>
                               </div>
@@ -1085,9 +1762,16 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                       <i />
                       {agentMap.get(selectedDoc.agent)?.nama ?? selectedDoc.agent}
                     </span>
-                    <span className="ko-ws-status" data-status={selectedDoc.status}>
-                      {STATUS_LABEL[selectedDoc.status]}
-                    </span>
+                    <div className="ko-ws-badges">
+                      {selectedDoc.contentTrack && (
+                        <span className="ko-ws-status" data-status="done">
+                          {TRACK_BADGE_LABEL[selectedDoc.contentTrack]}
+                        </span>
+                      )}
+                      <span className="ko-ws-status" data-status={selectedDoc.status}>
+                        {STATUS_LABEL[selectedDoc.status]}
+                      </span>
+                    </div>
                   </div>
                   <h3>{selectedDoc.title}</h3>
                   <p className="ko-ws-summary">{selectedDoc.summary}</p>
@@ -1104,28 +1788,49 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                           disabled={
                             busyKey === `approve-${selectedDoc.path}` ||
                             busyKey === `approve-auto-${selectedDoc.path}` ||
+                            busyKey === `adam-studio-${selectedDoc.path}` ||
                             busyKey === `revise-${selectedDoc.path}`
                           }
                           onClick={() => handleDocDecision(selectedDoc, 'approve')}
                         >
                           {busyKey === `approve-${selectedDoc.path}` ? 'Menyimpan…' : '✓ Approve'}
                         </button>
-                        {AUTO_HANDOFF_NEXT[selectedDoc.agent] && (
+                        {selectedDoc.agent === 'adam' && (
                           <button
                             type="button"
                             className="is-primary"
                             disabled={
                               busyKey === `approve-${selectedDoc.path}` ||
-                              busyKey === `approve-auto-${selectedDoc.path}` ||
+                              busyKey === `adam-studio-${selectedDoc.path}` ||
                               busyKey === `revise-${selectedDoc.path}`
                             }
-                            onClick={() => handleDocDecision(selectedDoc, 'approve', { autoHandoff: true })}
+                            onClick={() => void handleApproveAdamToStudio(selectedDoc, false)}
                           >
-                            {busyKey === `approve-auto-${selectedDoc.path}`
-                              ? `Menjalankan ${getAgentName(AUTO_HANDOFF_NEXT[selectedDoc.agent]!.targetKey)}…`
-                              : `⚡ Approve & Lanjut → ${getAgentName(AUTO_HANDOFF_NEXT[selectedDoc.agent]!.targetKey)} (${AUTO_HANDOFF_NEXT[selectedDoc.agent]!.suffix})`}
+                            {busyKey === `adam-studio-${selectedDoc.path}`
+                              ? 'Menyiapkan Studio Video…'
+                              : '🎬 Approve & Lanjut ke Studio Video'}
                           </button>
                         )}
+                        {(() => {
+                          const readerAutoNext = getAutoHandoffNextForDoc(selectedDoc);
+                          if (!readerAutoNext) return null;
+                          return (
+                            <button
+                              type="button"
+                              className="is-primary"
+                              disabled={
+                                busyKey === `approve-${selectedDoc.path}` ||
+                                busyKey === `approve-auto-${selectedDoc.path}` ||
+                                busyKey === `revise-${selectedDoc.path}`
+                              }
+                              onClick={() => handleDocDecision(selectedDoc, 'approve', { autoHandoff: true })}
+                            >
+                              {busyKey === `approve-auto-${selectedDoc.path}`
+                                ? `Menjalankan ${getAgentName(readerAutoNext.targetKey)}…`
+                                : `⚡ Approve & Lanjut → ${getAgentName(readerAutoNext.targetKey)} (${readerAutoNext.suffix})`}
+                            </button>
+                          );
+                        })()}
                         <button
                           type="button"
                           onClick={() => {
@@ -1138,6 +1843,16 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                         </button>
                       </>
                     )}
+                    {selectedDoc.agent === 'adam' && selectedDoc.status !== 'waiting_approval' && (
+                      <button
+                        type="button"
+                        className="is-primary"
+                        disabled={busyKey === `adam-studio-${selectedDoc.path}`}
+                        onClick={() => void handleApproveAdamToStudio(selectedDoc, true)}
+                      >
+                        {busyKey === `adam-studio-${selectedDoc.path}` ? 'Memuat Studio Video…' : '🎬 Buka di Studio Video'}
+                      </button>
+                    )}
                     {selectedDoc.agent === 'ray' && (
                       <button
                         type="button"
@@ -1145,7 +1860,7 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                         onClick={() =>
                           triggerCopy(
                             `rd-wibi-${selectedDoc.path}`,
-                            buildWibiAntigravityPrompt(selectedDoc, rayName, wibiName),
+                            buildWibiAntigravityPrompt(selectedDoc, rayName, wibiName, trueloveWebPathLabel),
                             `Prompt Handoff ${wibiName} (Antigravity)`,
                           )
                         }
@@ -1158,20 +1873,40 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                     <div className="ko-ws-revise-box">
                       <textarea
                         rows={2}
-                        placeholder="Tulis catatan revisi singkat untuk dokumen ini…"
+                        disabled={busyKey === `revise-${selectedDoc.path}` || busyKey === `revise-ai-${selectedDoc.path}`}
+                        placeholder="Tulis catatan revisi singkat dari CEO untuk dokumen ini…"
                         value={reviseNote}
                         onChange={(e) => setReviseNote(e.target.value)}
                       />
                       <div className="ko-ws-actions">
                         <button
                           type="button"
-                          className="is-primary"
-                          disabled={busyKey === `revise-${selectedDoc.path}`}
+                          className="is-primary ko-ws-run-btn"
+                          disabled={busyKey === `revise-${selectedDoc.path}` || busyKey === `revise-ai-${selectedDoc.path}`}
+                          onClick={() => handleDocAiRevise(selectedDoc, reviseNote)}
+                        >
+                          {busyKey === `revise-ai-${selectedDoc.path}` ? (
+                            <>
+                              <span className="ko-ws-spin" aria-hidden="true" />
+                              Menulis ulang (AI)…
+                            </>
+                          ) : (
+                            '✦ Revisi Otomatis (AI)'
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyKey === `revise-${selectedDoc.path}` || busyKey === `revise-ai-${selectedDoc.path}`}
                           onClick={() => handleDocDecision(selectedDoc, 'revise', { note: reviseNote })}
                         >
-                          {busyKey === `revise-${selectedDoc.path}` ? 'Mengirim…' : 'Kirim Revisi'}
+                          {busyKey === `revise-${selectedDoc.path}` ? 'Menyimpan…' : 'Simpan Catatan Saja'}
                         </button>
-                        <button type="button" className="is-ghost" onClick={() => setReviseTarget(null)}>
+                        <button
+                          type="button"
+                          className="is-ghost"
+                          disabled={busyKey === `revise-${selectedDoc.path}` || busyKey === `revise-ai-${selectedDoc.path}`}
+                          onClick={() => setReviseTarget(null)}
+                        >
                           Batal
                         </button>
                       </div>
@@ -1187,7 +1922,7 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                   <button type="button" className={agentFilter === 'all' ? 'is-active' : undefined} onClick={() => setAgentFilter('all')}>
                     Semua ({allOutputs.length})
                   </button>
-                  {AGEN.map((ag) => {
+                  {allWorkspaceAgents.map((ag) => {
                     const count = allOutputs.filter((o) => o.agent === ag.key).length;
                     return (
                       <button
@@ -1240,7 +1975,18 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
               </div>
             ))}
 
-          {/* TAB 4: KELOLA TIM */}
+          {/* TAB 4: STUDIO VIDEO (AUDIO-FIRST WHISPER + REMOTION) */}
+          {tab === 'video' && (
+            <VideoStudioTab
+              templates={catalogStatus?.templates ?? []}
+              outputs={allOutputs}
+              onNotify={showToast}
+              handoff={studioHandoff}
+              onClearHandoff={() => setStudioHandoff(null)}
+            />
+          )}
+
+          {/* TAB 5: KELOLA TIM */}
           {tab === 'tim' && (
             <div className="ko-ws-stack">
               <section className="ko-ws-section">
@@ -1516,6 +2262,53 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
                   })}
                 </ul>
               </section>
+
+              <section className="ko-ws-section">
+                <div className="ko-ws-sec-head">
+                  <h3>Tim Sudut Video Studio ({STUDIO_AGENTS.length})</h3>
+                  <small>Area 3D Video Studio · Tetap</small>
+                </div>
+                <ul className="ko-ws-cards">
+                  {STUDIO_AGENTS.map((sa) => (
+                    <li key={sa.key} className="ko-ws-card">
+                      <div className="ko-ws-card-top">
+                        <span className="ko-ws-agent" style={{ ['--agent' as string]: sa.warna }}>
+                          <i />
+                          {sa.nama}
+                        </span>
+                        <div className="ko-ws-badges">
+                          <span className="ko-ws-status" data-status="done">
+                            Eksekutor
+                          </span>
+                          <span className="ko-ws-status">Video Studio</span>
+                        </div>
+                      </div>
+                      <p className="ko-ws-role">{sa.tugas}</p>
+                      <div className="ko-ws-meta">
+                        <span>Sudut Video Studio ({roomMap.get(sa.ruang) ?? sa.ruang})</span>
+                        <code>
+                          meja ({sa.x}, {sa.z})
+                        </code>
+                      </div>
+                      <div className="ko-ws-actions">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAgentFilter(sa.key);
+                            setSelectedDocPath(null);
+                            setTab('hasil');
+                          }}
+                        >
+                          Lihat Hasil
+                        </button>
+                        <button type="button" className="is-primary" onClick={() => setTab('video')}>
+                          🎬 Buka Studio Video
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
           )}
 
@@ -1606,4 +2399,6 @@ export default function WorkspaceDrawer({ open, onClose, desks, boardItems, boar
       </aside>
     </div>
   );
-}
+});
+
+export default WorkspaceDrawer;

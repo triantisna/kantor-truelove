@@ -1,0 +1,100 @@
+{
+  "durationMs": 11300,
+  "words": [
+    {
+      "text": "Pertama,",
+      "startMs": 0,
+      "endMs": 656
+    },
+    {
+      "text": "pilih",
+      "startMs": 945,
+      "endMs": 1182
+    },
+    {
+      "text": "template",
+      "startMs": 1182,
+      "endMs": 1498
+    },
+    {
+      "text": "sesuai",
+      "startMs": 1498,
+      "endMs": 1827
+    },
+    {
+      "text": "momenmu.",
+      "startMs": 1827,
+      "endMs": 2484
+    },
+    {
+      "text": "Kedua,",
+      "startMs": 3369,
+      "endMs": 4040
+    },
+    {
+      "text": "isi",
+      "startMs": 4329,
+      "endMs": 4592
+    },
+    {
+      "text": "form",
+      "startMs": 4592,
+      "endMs": 4829
+    },
+    {
+      "text": "buat",
+      "startMs": 4829,
+      "endMs": 5027
+    },
+    {
+      "text": "kirim",
+      "startMs": 5027,
+      "endMs": 5263
+    },
+    {
+      "text": "foto,",
+      "startMs": 5263,
+      "endMs": 5856
+    },
+    {
+      "text": "cerita,",
+      "startMs": 6132,
+      "endMs": 6816
+    },
+    {
+      "text": "dan",
+      "startMs": 7053,
+      "endMs": 7316
+    },
+    {
+      "text": "lagu.",
+      "startMs": 7316,
+      "endMs": 7882
+    },
+    {
+      "text": "Ketiga,",
+      "startMs": 8763,
+      "endMs": 9461
+    },
+    {
+      "text": "link",
+      "startMs": 9750,
+      "endMs": 9987
+    },
+    {
+      "text": "custom",
+      "startMs": 9987,
+      "endMs": 10342
+    },
+    {
+      "text": "langsung",
+      "startMs": 10342,
+      "endMs": 10698
+    },
+    {
+      "text": "jadi.",
+      "startMs": 10698,
+      "endMs": 11250
+    }
+  ]
+}

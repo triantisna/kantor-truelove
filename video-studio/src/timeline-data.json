@@ -1,0 +1,778 @@
+{
+  "durationInSeconds": 30.79,
+  "ctaTailSec": 1.2,
+  "hookText": "Udah dekat lama tapi masih ragu cara nyatain perasaan? Coba kirimin tumpukan kartu interaktif ini biar dia yang meleleh duluan",
+  "templateTitle": "The Final Card",
+  "templateCode": "proposal-04",
+  "coupleNames": "Dimas & Nadia",
+  "anniversaryLabel": "2 Tahun Bersama",
+  "highlights": [
+    "Tumpukan 5 Kartu Taktil",
+    "Tombol Iya Interaktif",
+    "Simpan & Cetak QR"
+  ],
+  "ctaTitle": "Maukah Kamu Menjadi Pasanganku?",
+  "ctaButton": "Buat Kartu Spesial Sekarang",
+  "demoVideoFile": "assets/demos/proposal-04.mp4",
+  "demoPlaybackRate": 1,
+  "demoClipDurationSec": 16.9,
+  "demoSpeedMode": "natural-1x",
+  "bgmFile": "assets/bgm.mp3",
+  "bgmVolume": 0.35,
+  "voFile": "assets/vn-active.wav",
+  "voVolume": 1,
+  "voStartSec": 0,
+  "voDurationSec": 29.59,
+  "videoStyle": "classic-4step",
+  "visualTheme": "auto",
+  "fontPreset": "montserrat",
+  "subtitleStyle": "capcut-pop",
+  "subtitlePosition": "bottom-safe",
+  "particleEffect": "auto",
+  "extractedPalette": {
+    "bgPrimary": "#7A2033",
+    "bgSecondary": "#9E8150",
+    "accentColor": "#E3C48E",
+    "textPrimary": "#FAF6F0",
+    "textMuted": "#D9CFC3",
+    "isDark": true,
+    "motionArchetype": "starlight-vow",
+    "source": "template-code"
+  },
+  "scriptSegments": {
+    "hook": "Udah dekat lama tapi masih ragu cara nyatain perasaan? Coba kirimin tumpukan kartu interaktif ini biar dia yang meleleh duluan.",
+    "demo": "Di dalam web ini, dia bisa narik lima kartu fisik satu persatu mulai dari foto kenangan, cerita perasaan, sampai janji tulus sebelum masuk ke pertanyaan utama.",
+    "highlights": "Tiap kartu dirancang dengan sentuhan warm linen dan burgundy yang elegan, lengkap dengan musik latar romantis dan tombol jawaban yang interaktif.",
+    "cta": "Langsung klik link di bio buat bikin kejutan deklarasi cinta kamu sendiri sekarang juga."
+  },
+  "segments": {
+    "hook": {
+      "startSec": 0,
+      "endSec": 7.59
+    },
+    "demo": {
+      "startSec": 7.59,
+      "endSec": 16.8
+    },
+    "highlights": {
+      "startSec": 16.8,
+      "endSec": 24.56
+    },
+    "cta": {
+      "startSec": 24.56,
+      "endSec": 30.79
+    }
+  },
+  "words": [
+    {
+      "word": "Udah",
+      "startMs": 0,
+      "endMs": 270,
+      "startSec": 0,
+      "endSec": 0.27
+    },
+    {
+      "word": "dekat",
+      "startMs": 270,
+      "endMs": 607,
+      "startSec": 0.27,
+      "endSec": 0.607
+    },
+    {
+      "word": "lama",
+      "startMs": 607,
+      "endMs": 876,
+      "startSec": 0.607,
+      "endSec": 0.876
+    },
+    {
+      "word": "tapi",
+      "startMs": 876,
+      "endMs": 1146,
+      "startSec": 0.876,
+      "endSec": 1.146
+    },
+    {
+      "word": "masih",
+      "startMs": 1146,
+      "endMs": 1483,
+      "startSec": 1.146,
+      "endSec": 1.483
+    },
+    {
+      "word": "ragu",
+      "startMs": 1483,
+      "endMs": 1753,
+      "startSec": 1.483,
+      "endSec": 1.753
+    },
+    {
+      "word": "cara",
+      "startMs": 1753,
+      "endMs": 2023,
+      "startSec": 1.753,
+      "endSec": 2.023
+    },
+    {
+      "word": "nyatain",
+      "startMs": 2023,
+      "endMs": 2495,
+      "startSec": 2.023,
+      "endSec": 2.495
+    },
+    {
+      "word": "perasaan?",
+      "startMs": 2495,
+      "endMs": 3169,
+      "startSec": 2.495,
+      "endSec": 3.169
+    },
+    {
+      "word": "Coba",
+      "startMs": 3169,
+      "endMs": 3439,
+      "startSec": 3.169,
+      "endSec": 3.439
+    },
+    {
+      "word": "kirimin",
+      "startMs": 3439,
+      "endMs": 3911,
+      "startSec": 3.439,
+      "endSec": 3.911
+    },
+    {
+      "word": "tumpukan",
+      "startMs": 3911,
+      "endMs": 4450,
+      "startSec": 3.911,
+      "endSec": 4.45
+    },
+    {
+      "word": "kartu",
+      "startMs": 4450,
+      "endMs": 4787,
+      "startSec": 4.45,
+      "endSec": 4.787
+    },
+    {
+      "word": "interaktif",
+      "startMs": 4787,
+      "endMs": 5461,
+      "startSec": 4.787,
+      "endSec": 5.461
+    },
+    {
+      "word": "ini",
+      "startMs": 5461,
+      "endMs": 5663,
+      "startSec": 5.461,
+      "endSec": 5.663
+    },
+    {
+      "word": "biar",
+      "startMs": 5663,
+      "endMs": 5933,
+      "startSec": 5.663,
+      "endSec": 5.933
+    },
+    {
+      "word": "dia",
+      "startMs": 5933,
+      "endMs": 6135,
+      "startSec": 5.933,
+      "endSec": 6.135
+    },
+    {
+      "word": "yang",
+      "startMs": 6135,
+      "endMs": 6405,
+      "startSec": 6.135,
+      "endSec": 6.405
+    },
+    {
+      "word": "meleleh",
+      "startMs": 6405,
+      "endMs": 6877,
+      "startSec": 6.405,
+      "endSec": 6.877
+    },
+    {
+      "word": "duluan.",
+      "startMs": 6877,
+      "endMs": 7416,
+      "startSec": 6.877,
+      "endSec": 7.416
+    },
+    {
+      "word": "Di",
+      "startMs": 7766,
+      "endMs": 7897,
+      "startSec": 7.766,
+      "endSec": 7.897
+    },
+    {
+      "word": "dalam",
+      "startMs": 7897,
+      "endMs": 8223,
+      "startSec": 7.897,
+      "endSec": 8.223
+    },
+    {
+      "word": "web",
+      "startMs": 8223,
+      "endMs": 8419,
+      "startSec": 8.223,
+      "endSec": 8.419
+    },
+    {
+      "word": "ini,",
+      "startMs": 8419,
+      "endMs": 8693,
+      "startSec": 8.419,
+      "endSec": 8.693
+    },
+    {
+      "word": "dia",
+      "startMs": 8693,
+      "endMs": 8889,
+      "startSec": 8.693,
+      "endSec": 8.889
+    },
+    {
+      "word": "bisa",
+      "startMs": 8889,
+      "endMs": 9150,
+      "startSec": 8.889,
+      "endSec": 9.15
+    },
+    {
+      "word": "narik",
+      "startMs": 9150,
+      "endMs": 9477,
+      "startSec": 9.15,
+      "endSec": 9.477
+    },
+    {
+      "word": "lima",
+      "startMs": 9477,
+      "endMs": 9738,
+      "startSec": 9.477,
+      "endSec": 9.738
+    },
+    {
+      "word": "kartu",
+      "startMs": 9738,
+      "endMs": 10065,
+      "startSec": 9.738,
+      "endSec": 10.065
+    },
+    {
+      "word": "fisik",
+      "startMs": 10065,
+      "endMs": 10391,
+      "startSec": 10.065,
+      "endSec": 10.391
+    },
+    {
+      "word": "satu",
+      "startMs": 10391,
+      "endMs": 10653,
+      "startSec": 10.391,
+      "endSec": 10.653
+    },
+    {
+      "word": "persatu",
+      "startMs": 10653,
+      "endMs": 11110,
+      "startSec": 10.653,
+      "endSec": 11.11
+    },
+    {
+      "word": "mulai",
+      "startMs": 11110,
+      "endMs": 11436,
+      "startSec": 11.11,
+      "endSec": 11.436
+    },
+    {
+      "word": "dari",
+      "startMs": 11436,
+      "endMs": 11697,
+      "startSec": 11.436,
+      "endSec": 11.697
+    },
+    {
+      "word": "foto",
+      "startMs": 11697,
+      "endMs": 11958,
+      "startSec": 11.697,
+      "endSec": 11.958
+    },
+    {
+      "word": "kenangan,",
+      "startMs": 11958,
+      "endMs": 12559,
+      "startSec": 11.958,
+      "endSec": 12.559
+    },
+    {
+      "word": "cerita",
+      "startMs": 12559,
+      "endMs": 12951,
+      "startSec": 12.559,
+      "endSec": 12.951
+    },
+    {
+      "word": "perasaan,",
+      "startMs": 12951,
+      "endMs": 13552,
+      "startSec": 12.951,
+      "endSec": 13.552
+    },
+    {
+      "word": "sampai",
+      "startMs": 13552,
+      "endMs": 13944,
+      "startSec": 13.552,
+      "endSec": 13.944
+    },
+    {
+      "word": "janji",
+      "startMs": 13944,
+      "endMs": 14271,
+      "startSec": 13.944,
+      "endSec": 14.271
+    },
+    {
+      "word": "tulus",
+      "startMs": 14271,
+      "endMs": 14598,
+      "startSec": 14.271,
+      "endSec": 14.598
+    },
+    {
+      "word": "sebelum",
+      "startMs": 14598,
+      "endMs": 15055,
+      "startSec": 14.598,
+      "endSec": 15.055
+    },
+    {
+      "word": "masuk",
+      "startMs": 15055,
+      "endMs": 15381,
+      "startSec": 15.055,
+      "endSec": 15.381
+    },
+    {
+      "word": "ke",
+      "startMs": 15381,
+      "endMs": 15512,
+      "startSec": 15.381,
+      "endSec": 15.512
+    },
+    {
+      "word": "pertanyaan",
+      "startMs": 15512,
+      "endMs": 16165,
+      "startSec": 15.512,
+      "endSec": 16.165
+    },
+    {
+      "word": "utama.",
+      "startMs": 16165,
+      "endMs": 16622,
+      "startSec": 16.165,
+      "endSec": 16.622
+    },
+    {
+      "word": "Tiap",
+      "startMs": 16972,
+      "endMs": 17207,
+      "startSec": 16.972,
+      "endSec": 17.207
+    },
+    {
+      "word": "kartu",
+      "startMs": 17207,
+      "endMs": 17501,
+      "startSec": 17.207,
+      "endSec": 17.501
+    },
+    {
+      "word": "dirancang",
+      "startMs": 17501,
+      "endMs": 18030,
+      "startSec": 17.501,
+      "endSec": 18.03
+    },
+    {
+      "word": "dengan",
+      "startMs": 18030,
+      "endMs": 18382,
+      "startSec": 18.03,
+      "endSec": 18.382
+    },
+    {
+      "word": "sentuhan",
+      "startMs": 18382,
+      "endMs": 18852,
+      "startSec": 18.382,
+      "endSec": 18.852
+    },
+    {
+      "word": "warm",
+      "startMs": 18852,
+      "endMs": 19088,
+      "startSec": 18.852,
+      "endSec": 19.088
+    },
+    {
+      "word": "linen",
+      "startMs": 19088,
+      "endMs": 19382,
+      "startSec": 19.088,
+      "endSec": 19.382
+    },
+    {
+      "word": "dan",
+      "startMs": 19382,
+      "endMs": 19558,
+      "startSec": 19.382,
+      "endSec": 19.558
+    },
+    {
+      "word": "burgundy",
+      "startMs": 19558,
+      "endMs": 20028,
+      "startSec": 19.558,
+      "endSec": 20.028
+    },
+    {
+      "word": "yang",
+      "startMs": 20028,
+      "endMs": 20263,
+      "startSec": 20.028,
+      "endSec": 20.263
+    },
+    {
+      "word": "elegan,",
+      "startMs": 20263,
+      "endMs": 20686,
+      "startSec": 20.263,
+      "endSec": 20.686
+    },
+    {
+      "word": "lengkap",
+      "startMs": 20686,
+      "endMs": 21097,
+      "startSec": 20.686,
+      "endSec": 21.097
+    },
+    {
+      "word": "dengan",
+      "startMs": 21097,
+      "endMs": 21450,
+      "startSec": 21.097,
+      "endSec": 21.45
+    },
+    {
+      "word": "musik",
+      "startMs": 21450,
+      "endMs": 21743,
+      "startSec": 21.45,
+      "endSec": 21.743
+    },
+    {
+      "word": "latar",
+      "startMs": 21743,
+      "endMs": 22037,
+      "startSec": 21.743,
+      "endSec": 22.037
+    },
+    {
+      "word": "romantis",
+      "startMs": 22037,
+      "endMs": 22507,
+      "startSec": 22.037,
+      "endSec": 22.507
+    },
+    {
+      "word": "dan",
+      "startMs": 22507,
+      "endMs": 22683,
+      "startSec": 22.507,
+      "endSec": 22.683
+    },
+    {
+      "word": "tombol",
+      "startMs": 22683,
+      "endMs": 23036,
+      "startSec": 22.683,
+      "endSec": 23.036
+    },
+    {
+      "word": "jawaban",
+      "startMs": 23036,
+      "endMs": 23447,
+      "startSec": 23.036,
+      "endSec": 23.447
+    },
+    {
+      "word": "yang",
+      "startMs": 23447,
+      "endMs": 23683,
+      "startSec": 23.447,
+      "endSec": 23.683
+    },
+    {
+      "word": "interaktif.",
+      "startMs": 23683,
+      "endMs": 24388,
+      "startSec": 23.683,
+      "endSec": 24.388
+    },
+    {
+      "word": "Langsung",
+      "startMs": 24738,
+      "endMs": 25248,
+      "startSec": 24.738,
+      "endSec": 25.248
+    },
+    {
+      "word": "klik",
+      "startMs": 25248,
+      "endMs": 25504,
+      "startSec": 25.248,
+      "endSec": 25.504
+    },
+    {
+      "word": "link",
+      "startMs": 25504,
+      "endMs": 25759,
+      "startSec": 25.504,
+      "endSec": 25.759
+    },
+    {
+      "word": "di",
+      "startMs": 25759,
+      "endMs": 25886,
+      "startSec": 25.759,
+      "endSec": 25.886
+    },
+    {
+      "word": "bio",
+      "startMs": 25886,
+      "endMs": 26078,
+      "startSec": 25.886,
+      "endSec": 26.078
+    },
+    {
+      "word": "buat",
+      "startMs": 26078,
+      "endMs": 26333,
+      "startSec": 26.078,
+      "endSec": 26.333
+    },
+    {
+      "word": "bikin",
+      "startMs": 26333,
+      "endMs": 26652,
+      "startSec": 26.333,
+      "endSec": 26.652
+    },
+    {
+      "word": "kejutan",
+      "startMs": 26652,
+      "endMs": 27098,
+      "startSec": 26.652,
+      "endSec": 27.098
+    },
+    {
+      "word": "deklarasi",
+      "startMs": 27098,
+      "endMs": 27672,
+      "startSec": 27.098,
+      "endSec": 27.672
+    },
+    {
+      "word": "cinta",
+      "startMs": 27672,
+      "endMs": 27991,
+      "startSec": 27.672,
+      "endSec": 27.991
+    },
+    {
+      "word": "kamu",
+      "startMs": 27991,
+      "endMs": 28246,
+      "startSec": 27.991,
+      "endSec": 28.246
+    },
+    {
+      "word": "sendiri",
+      "startMs": 28246,
+      "endMs": 28693,
+      "startSec": 28.246,
+      "endSec": 28.693
+    },
+    {
+      "word": "sekarang",
+      "startMs": 28693,
+      "endMs": 29203,
+      "startSec": 28.693,
+      "endSec": 29.203
+    },
+    {
+      "word": "juga.",
+      "startMs": 29203,
+      "endMs": 29586,
+      "startSec": 29.203,
+      "endSec": 29.586
+    }
+  ],
+  "subtitles": [
+    {
+      "startMs": 0,
+      "endMs": 1483,
+      "startSec": 0,
+      "endSec": 1.483,
+      "text": "Udah dekat lama tapi masih"
+    },
+    {
+      "startMs": 1483,
+      "endMs": 3169,
+      "startSec": 1.483,
+      "endSec": 3.169,
+      "text": "ragu cara nyatain perasaan?"
+    },
+    {
+      "startMs": 3169,
+      "endMs": 4450,
+      "startSec": 3.169,
+      "endSec": 4.45,
+      "text": "Coba kirimin tumpukan"
+    },
+    {
+      "startMs": 4450,
+      "endMs": 5933,
+      "startSec": 4.45,
+      "endSec": 5.933,
+      "text": "kartu interaktif ini biar"
+    },
+    {
+      "startMs": 5933,
+      "endMs": 7416,
+      "startSec": 5.933,
+      "endSec": 7.416,
+      "text": "dia yang meleleh duluan."
+    },
+    {
+      "startMs": 7766,
+      "endMs": 8693,
+      "startSec": 7.766,
+      "endSec": 8.693,
+      "text": "Di dalam web ini,"
+    },
+    {
+      "startMs": 8693,
+      "endMs": 10065,
+      "startSec": 8.693,
+      "endSec": 10.065,
+      "text": "dia bisa narik lima kartu"
+    },
+    {
+      "startMs": 10065,
+      "endMs": 11436,
+      "startSec": 10.065,
+      "endSec": 11.436,
+      "text": "fisik satu persatu mulai"
+    },
+    {
+      "startMs": 11436,
+      "endMs": 13552,
+      "startSec": 11.436,
+      "endSec": 13.552,
+      "text": "dari foto kenangan, cerita perasaan,"
+    },
+    {
+      "startMs": 13552,
+      "endMs": 15055,
+      "startSec": 13.552,
+      "endSec": 15.055,
+      "text": "sampai janji tulus sebelum"
+    },
+    {
+      "startMs": 15055,
+      "endMs": 16622,
+      "startSec": 15.055,
+      "endSec": 16.622,
+      "text": "masuk ke pertanyaan utama."
+    },
+    {
+      "startMs": 16972,
+      "endMs": 18382,
+      "startSec": 16.972,
+      "endSec": 18.382,
+      "text": "Tiap kartu dirancang dengan"
+    },
+    {
+      "startMs": 18382,
+      "endMs": 19558,
+      "startSec": 18.382,
+      "endSec": 19.558,
+      "text": "sentuhan warm linen dan"
+    },
+    {
+      "startMs": 19558,
+      "endMs": 20686,
+      "startSec": 19.558,
+      "endSec": 20.686,
+      "text": "burgundy yang elegan,"
+    },
+    {
+      "startMs": 20686,
+      "endMs": 22037,
+      "startSec": 20.686,
+      "endSec": 22.037,
+      "text": "lengkap dengan musik latar"
+    },
+    {
+      "startMs": 22037,
+      "endMs": 23036,
+      "startSec": 22.037,
+      "endSec": 23.036,
+      "text": "romantis dan tombol"
+    },
+    {
+      "startMs": 23036,
+      "endMs": 24388,
+      "startSec": 23.036,
+      "endSec": 24.388,
+      "text": "jawaban yang interaktif."
+    },
+    {
+      "startMs": 24738,
+      "endMs": 26333,
+      "startSec": 24.738,
+      "endSec": 26.333,
+      "text": "Langsung klik link di bio buat"
+    },
+    {
+      "startMs": 26333,
+      "endMs": 27991,
+      "startSec": 26.333,
+      "endSec": 27.991,
+      "text": "bikin kejutan deklarasi cinta"
+    },
+    {
+      "startMs": 27991,
+      "endMs": 29586,
+      "startSec": 27.991,
+      "endSec": 29.586,
+      "text": "kamu sendiri sekarang juga."
+    }
+  ],
+  "voOriginalName": "Suara AI · Pria Antusias & Ceria (Ardi)"
+}

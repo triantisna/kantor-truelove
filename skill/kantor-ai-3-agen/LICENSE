@@ -1,3 +1,10 @@
+## Hak Cipta Pengembangan & Modul Tambahan
+
+Copyright (c) 2026 Trian Tisna Athalla — TRUELOVE Internal Workspace
+Seluruh modul pengembangan tambahan (integrasi Remotion Studio `video-studio/`, pipeline Audio-First Whisper lokal, otomasi Playwright walkthrough, ekstraksi palet template, serta arsitektur multi-agen TRUELOVE) merupakan karya pengembangan milik Trian Tisna Athalla untuk penggunaan internal bisnis TRUELOVE.
+
+---
+
 LISENSI NONKOMERSIAL MALIKI STUDIO 1.0
 Hak cipta (c) 2026 Maliki Saputra (@malikisaputra) — https://malikisaputra.biz.id
 kredit-maliki: Template oleh Maliki Saputra (@malikisaputra) — https://malikisaputra.biz.id
@@ -8,17 +15,17 @@ kamu setuju dengan syarat berikut.
 
 1. BOLEH (gratis)
    a. Memakai Karya untuk belajar, keperluan pribadi, atau operasional usaha,
-      sekolah, komunitas, atau organisasimu SENDIRI.
+   sekolah, komunitas, atau organisasimu SENDIRI.
    b. Mengubah, menerjemahkan, dan menyesuaikan Karya untuk keperluan di atas.
    c. Membagikan Karya secara GRATIS kepada orang lain, asal kredit dan lisensi
-      ini ikut utuh dan tautan ke sumber aslinya disertakan.
+   ini ikut utuh dan tautan ke sumber aslinya disertakan.
 
 2. TIDAK BOLEH (tanpa izin tertulis Kreator)
    a. Menjual, menjual ulang, menyewakan, atau membagikan Karya secara berbayar,
-      baik asli maupun yang sudah diubah — termasuk sebagai template, paket
-      source code, aset digital, tema, plugin, atau bahan kelas/kursus.
+   baik asli maupun yang sudah diubah — termasuk sebagai template, paket
+   source code, aset digital, tema, plugin, atau bahan kelas/kursus.
    b. Memakai Karya untuk jasa berbayar kepada pihak lain (misalnya membuatkan
-      website/aplikasi/video untuk klien dengan bayaran memakai Karya ini).
+   website/aplikasi/video untuk klien dengan bayaran memakai Karya ini).
    c. Mengunggah Karya ke marketplace, toko digital, atau platform berbayar.
    d. Menghapus, menyembunyikan, atau mengganti kredit Kreator.
    e. Mengaku Karya sebagai buatan sendiri.
@@ -39,7 +46,8 @@ kamu setuju dengan syarat berikut.
 
 Pelanggaran syarat di atas mengakhiri izinmu memakai Karya.
 
----------------------------------------------------------------------------
+---
+
 MALIKI STUDIO NONCOMMERCIAL LICENSE 1.0 (English summary)
 Copyright (c) 2026 Maliki Saputra. Free for learning, personal use, and internal use
 by your own business or organisation; you may modify it and share it free of charge

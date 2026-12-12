@@ -1,0 +1,18 @@
+{
+  "intim": {
+    "file": "ref-intim.wav",
+    "label": "Nada Hangat & Intim",
+    "refText": "Jujur ya, kadang hal paling sederhana itu justru yang paling susah dilupain. Kayak lagu favorit yang tiba-tiba muter, atau pesan singkat yang bikin senyum sendiri seharian.",
+    "sizeBytes": 556124,
+    "updatedAt": "2026-12-04T16:09:05.279Z",
+    "durationSec": 11.58
+  },
+  "antusias": {
+    "file": "ref-antusias.wav",
+    "label": "Nada Antusias & Ceria",
+    "refText": "Serius deh, daripada bingung cari kado yang ujungnya cuma ditaruh di lemari, mending kasih sesuatu yang bisa langsung dibuka dari HP dan bikin dia senyum pas lihat isinya!",
+    "sizeBytes": 561248,
+    "updatedAt": "2026-12-04T16:09:20.625Z",
+    "durationSec": 11.69
+  }
+}

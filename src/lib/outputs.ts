@@ -1,6 +1,7 @@
 /** Loader dokumen output agen (`outputs/<agent>/*.md`) tanpa backend via Vite import.meta.glob. */
 
 export type OutputStatus = 'waiting_approval' | 'approved' | 'done';
+export type ContentTrack = 'kamera-hp' | 'remotion';
 
 export interface AgentOutput {
   /** Path relatif dari root repo, mis. `outputs/ray/2026-11-30_brief-proposal-06-premium.md`. */
@@ -12,6 +13,8 @@ export interface AgentOutput {
   date: string;
   status: OutputStatus;
   summary: string;
+  /** Jalur konten untuk agen konten/video (`kamera-hp` vs `remotion`). */
+  contentTrack?: ContentTrack;
   /** Konten Markdown setelah frontmatter. */
   body: string;
   /** Teks mentah lengkap (termasuk frontmatter). */
@@ -87,6 +90,9 @@ export function parseOutputMarkdown(globPath: string, raw: string): AgentOutput 
   const { meta, body } = parseFrontmatter(raw);
   const statusCandidate = (meta.status ?? 'done') as OutputStatus;
   const status: OutputStatus = VALID_STATUS.has(statusCandidate) ? statusCandidate : 'done';
+  const rawTrack = (meta.content_track ?? meta.contenttrack ?? '').trim().toLowerCase();
+  const contentTrack: ContentTrack | undefined =
+    rawTrack === 'kamera-hp' || rawTrack === 'remotion' ? rawTrack : undefined;
 
   return {
     path,
@@ -96,6 +102,7 @@ export function parseOutputMarkdown(globPath: string, raw: string): AgentOutput 
     date: meta.date || fileDateMatch?.[1] || '',
     status,
     summary: meta.summary || fallbackSummary(body),
+    ...(contentTrack ? { contentTrack } : {}),
     body,
     raw,
   };

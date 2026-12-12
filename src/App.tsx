@@ -1,6 +1,6 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import WorkspaceDrawer from './components/WorkspaceDrawer';
+import WorkspaceDrawer, { type CatalogStatus, type WorkspaceOpenIntent } from './components/WorkspaceDrawer';
 import { GAYA, KANTOR, TAMPIL_PEMILIH_GAYA } from './config';
 import { DAFTAR_GAYA, KUNCI_SIMPAN, cariGaya, gayaAwal, type GayaId } from './gaya/daftar';
 import { AGENT_OUTPUTS } from './lib/outputs';
@@ -10,6 +10,7 @@ const OfficeScene = lazy(() => import('./OfficeScene'));
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const KUNCI_LEMBUR = 'truelove_mode_lembur';
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 export default function App() {
@@ -20,6 +21,8 @@ export default function App() {
   const drive = useRef<((t: number) => void) | null>(null);
   const anchors = useRef(new Map<string, HTMLElement>());
   const boardAnchor = useRef<HTMLElement | null>(null);
+  const videoStudioAnchor = useRef<HTMLElement | null>(null);
+  const [wsIntent, setWsIntent] = useState<WorkspaceOpenIntent | null>(null);
   const [gaya, setGaya] = useState<GayaId>(() => {
     let simpanan: string | null = null;
     try {
@@ -31,6 +34,27 @@ export default function App() {
   });
   const [pilihBuka, setPilihBuka] = useState(false);
   const [wsOpen, setWsOpen] = useState(false);
+  const [catalogStatus, setCatalogStatus] = useState<CatalogStatus | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [modeLembur, setModeLembur] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(KUNCI_LEMBUR);
+      return saved === '1' || saved === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleModeLembur = useCallback(() => {
+    setModeLembur((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(KUNCI_LEMBUR, next ? '1' : '0');
+      } catch {
+        /* abaikan jika penyimpanan diblokir */
+      }
+      return next;
+    });
+  }, []);
   const gantiGaya = (id: GayaId) => {
     setGaya(id);
     setPilihBuka(false);
@@ -66,15 +90,80 @@ export default function App() {
 
   const lapse = p.lapse ? lapseAt(t) : null;
   const time = lapse?.time ?? p.time ?? hm(now);
-  const desks = officeDesks(isoDay(now), time, p.alwaysWork);
-  const board = missionBoard(desks);
+  const day = isoDay(now);
+  const showWorkspace = !p.rec && !p.lapse;
+  const fetchCatalogStatus = useCallback(async (manual = false) => {
+    if (manual) setCatalogLoading(true);
+    try {
+      const res = await fetch('/api/local/catalog-status');
+      const contentType = res.headers.get('content-type') ?? '';
+      if (!res.ok || !contentType.includes('application/json')) return;
+      const data = (await res.json()) as CatalogStatus;
+      setCatalogStatus(data);
+    } catch {
+      /* pertahankan status terakhir agar UI tidak berkedip */
+    } finally {
+      if (manual) setCatalogLoading(false);
+    }
+  }, []);
+
+  // Ambil status & sinkronisasi katalog sekali saat mount (dinonaktifkan saat ?rekam=1 atau ?timelapse=1)
+  useEffect(() => {
+    if (!showWorkspace) return;
+    void fetchCatalogStatus(false);
+  }, [showWorkspace, fetchCatalogStatus]);
+
+  const effectiveAlwaysWork = p.rec || p.lapse ? p.alwaysWork : p.alwaysWork || modeLembur;
+  const lemburAktif = showWorkspace && modeLembur;
+  const desks = useMemo(() => {
+    const base = officeDesks(day, time, effectiveAlwaysWork);
+    if (!lemburAktif) return base;
+    return base.map((d) =>
+      d.doing.activity === 'pulang'
+        ? { ...d, doing: { activity: 'kerja' as const, label: 'lembur 24/7 · siaga tugas…' } }
+        : d,
+    );
+  }, [day, time, effectiveAlwaysWork, lemburAktif]);
+  const board = useMemo(() => missionBoard(desks), [desks]);
+  const liveMetrics = useMemo(() => {
+    if (!showWorkspace || !catalogStatus?.connected || !catalogStatus.templateCount) {
+      return board.metrics;
+    }
+    return board.metrics.map((m) => {
+      if (/occasion/i.test(m.label)) {
+        return {
+          ...m,
+          label: catalogStatus.occasionCount ? `${catalogStatus.occasionCount} Occasion` : m.label,
+          nilai: `${catalogStatus.templateCount} tema`,
+        };
+      }
+      if (/premium/i.test(m.label) && catalogStatus.premiumCount) {
+        return { ...m, nilai: `${catalogStatus.premiumCount} desain` };
+      }
+      if (/interaktif/i.test(m.label) && typeof catalogStatus.interactiveCount === 'number' && catalogStatus.interactiveCount > 0) {
+        return { ...m, nilai: `${catalogStatus.interactiveCount} tema` };
+      }
+      return m;
+    });
+  }, [showWorkspace, catalogStatus, board.metrics]);
+  const closeWorkspace = useCallback(() => setWsOpen(false), []);
+  const desksRef = useRef<DeskState[]>(desks);
+  desksRef.current = desks;
+  const handleSelectDeskKey = useCallback((key: string) => {
+    const found = desksRef.current.find((d) => d.desk.key === key);
+    if (found) setOpen(found);
+  }, []);
+  const openWorkspaceForAgent = useCallback((agentKey: string, targetTab: 'hasil' | 'video' = 'hasil') => {
+    setOpen(null);
+    setWsIntent({ token: Date.now(), tab: targetTab, agentKey });
+    setWsOpen(true);
+  }, []);
   const night = isNight(time);
   const withBubble = desks.filter((d) => d.bubble);
   const spotKey = withBubble.length ? withBubble[Math.floor(t / 2.5) % withBubble.length]!.desk.key : null;
   const working = desks.filter((d) => ['kerja', 'laporan', 'belajar'].includes(d.doing.activity)).length;
   const idle = desks.filter((d) => d.doing.activity === 'siaga').length;
   const latar = g.latar && (night ? g.latar.malam : g.latar.siang);
-  const showWorkspace = !p.rec && !p.lapse;
   const waitingOutputsCount = useMemo(() => AGENT_OUTPUTS.filter((o) => o.status === 'waiting_approval').length, []);
   const pendingDecisions = waitingOutputsCount + board.items.length;
   const sceneKey = desks.map((d) => `${d.desk.key}:${d.desk.room}:${d.desk.color}:${d.desk.x}:${d.desk.z}`).join('|');
@@ -90,6 +179,8 @@ export default function App() {
             boardCount={Math.min(board.items.length, 8)}
             anchors={anchors}
             boardAnchor={boardAnchor}
+            videoStudioAnchor={videoStudioAnchor}
+            onSelectDesk={handleSelectDeskKey}
             cinematic
             manual={p.rec}
             drive={drive}
@@ -110,6 +201,9 @@ export default function App() {
           ))}
           <span className="ko-board-pin" ref={(el) => void (boardAnchor.current = el)}>
             Mission Board
+          </span>
+          <span className="ko-board-pin ko-studio-pin" ref={(el) => void (videoStudioAnchor.current = el)}>
+            Video Studio
           </span>
         </div>
       </div>
@@ -132,15 +226,31 @@ export default function App() {
             </small>
           </div>
           {showWorkspace && (
-            <button
-              type="button"
-              className="ko-ws-btn"
-              onClick={() => setWsOpen(true)}
-              aria-label={`Buka HQ Workspace (${pendingDecisions} keputusan menunggu)`}
-            >
-              <span>HQ Workspace</span>
-              {pendingDecisions > 0 && <b className="ko-ws-badge">{pendingDecisions}</b>}
-            </button>
+            <div className="ko-hud-tools">
+              <button
+                type="button"
+                className={`ko-lembur-btn${modeLembur ? ' is-on' : ''}`}
+                aria-pressed={modeLembur}
+                onClick={toggleModeLembur}
+                title={
+                  modeLembur
+                    ? 'Mode Lembur 24/7 aktif — klik untuk kembali ke jam kantor normal'
+                    : 'Aktifkan agar agen tetap muncul & bekerja di luar jam kantor'
+                }
+              >
+                <span className="ko-lembur-dot" aria-hidden="true" />
+                <span>Lembur 24/7</span>
+              </button>
+              <button
+                type="button"
+                className="ko-ws-btn"
+                onClick={() => setWsOpen(true)}
+                aria-label={`Buka HQ Workspace (${pendingDecisions} keputusan menunggu)`}
+              >
+                <span>HQ Workspace</span>
+                {pendingDecisions > 0 && <b className="ko-ws-badge">{pendingDecisions}</b>}
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -160,9 +270,9 @@ export default function App() {
             </li>
           ))}
         </ul>
-        {board.metrics.length > 0 && (
+        {liveMetrics.length > 0 && (
           <dl>
-            {board.metrics.slice(0, 4).map((m, i) => (
+            {liveMetrics.slice(0, 4).map((m, i) => (
               <div key={i}>
                 <dd>{m.nilai}</dd>
                 <dt>{m.label}</dt>
@@ -210,19 +320,45 @@ export default function App() {
                 ))}
               </ul>
             )}
-            <button type="button" onClick={() => setOpen(null)}>
-              Tutup
-            </button>
+            <div className="ko-sheet-actions">
+              {showWorkspace && (
+                <>
+                  <button
+                    type="button"
+                    className="is-primary"
+                    onClick={() => openWorkspaceForAgent(open.agen.key, 'hasil')}
+                  >
+                    Lihat Profil &amp; Hasil di HQ Workspace
+                  </button>
+                  {(open.agen.key === 'adam' || open.agen.key === 'fathan') && (
+                    <button
+                      type="button"
+                      className="is-studio"
+                      onClick={() => openWorkspaceForAgent(open.agen.key, 'video')}
+                    >
+                      🎬 Buka Studio Video
+                    </button>
+                  )}
+                </>
+              )}
+              <button type="button" onClick={() => setOpen(null)}>
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}
       {showWorkspace && (
         <WorkspaceDrawer
           open={wsOpen}
-          onClose={() => setWsOpen(false)}
+          onClose={closeWorkspace}
           desks={desks}
           boardItems={board.items}
-          boardMetrics={board.metrics}
+          boardMetrics={liveMetrics}
+          catalogStatus={catalogStatus}
+          catalogLoading={catalogLoading}
+          onRefreshCatalog={fetchCatalogStatus}
+          openIntent={wsIntent}
         />
       )}
     </div>

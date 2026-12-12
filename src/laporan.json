@@ -7,27 +7,21 @@
     "angka": [
       {
         "label": "7 Occasion",
-        "nilai": "47 tema"
+        "nilai": "48 tema"
       }
     ]
   },
   "rivan": {
-    "ringkasan": "6 hook 3 detik & skrip POV fitur interaktif (RSVP/Iya, demo & QR) lintas 7 occasion siap produksi.",
-    "menunggu": [
-      "Pilih 2 hook POV Proposal & Date Invitation utama"
-    ]
+    "ringkasan": "Strategi Konten & Hook Gengsi Nembak Doi (The… disetujui CEO; siap lanjut ke tahap berikutnya."
   },
   "salsa": {
-    "ringkasan": "Storyboard POV HP amplop, stempel SAH & kartu RSVP dari live demo siap; preset lighting & sound tuntas.",
+    "ringkasan": "Storyboard 4 Tahap Showcase Mockup HP Remotion… disetujui CEO; siap lanjut ke tahap berikutnya.",
     "mendesak": [
       "Take video POV fitur interaktif Proposal sebelum 17.00 WIB"
     ]
   },
   "ricko": {
-    "ringkasan": "Slot 12.30 & 20.00 WIB terjadwal; retention POV fitur interaktif & CTR ke /explore naik pekan ini.",
-    "menunggu": [
-      "Konfirmasi konten POV interaktif untuk slot 20.00 WIB"
-    ],
+    "ringkasan": "Jadwal Tayang & Metrik Growth Birthday Box… disetujui CEO; siap lanjut ke tahap berikutnya.",
     "angka": [
       {
         "label": "Slot tayang",
@@ -40,29 +34,29 @@
     "angka": [
       {
         "label": "Tier Premium",
-        "nilai": "12 desain"
+        "nilai": "13 desain"
       }
     ]
   },
   "wibi": {
-    "ringkasan": "Spec schema.json camelCase, Custom CSS & 2-state proposal-06 Premium siap ditulis di truelove-platform.",
-    "menunggu": [
-      "Konfirmasi penulisan kode proposal-06 di repo truelove-platform"
-    ],
+    "ringkasan": "Spesifikasi Implementasi proposal-06 Premium… disetujui CEO; siap lanjut ke tahap berikutnya.",
     "mendesak": [
-      "Eksekusi coding proposal-06 & db:seed di repo truelove-platform"
+      "Eksekusi coding proposal-06 & db:seed di repo truelove"
     ],
     "angka": [
       {
         "label": "Interaktif",
-        "nilai": "26+ tema"
+        "nilai": "14 tema"
       }
     ]
   },
   "arga": {
-    "ringkasan": "Draf WA 5 paket resmi, panduan aset schema.json & SOP cek link plus Reset Jawaban Penerima aktif.",
-    "menunggu": [
-      "Review SOP cek link publik & Reset Jawaban Penerima"
-    ]
+    "ringkasan": "Disetujui CEO: Review SOP cek link publik & Reset Jawaban Penerima"
+  },
+  "adam": {
+    "ringkasan": "Paket Produksi Video 9:16 Audio-First The… disetujui CEO; siap lanjut produksi di Studio Video."
+  },
+  "fathan": {
+    "ringkasan": "Komposisi TrueloveShowcase 9:16 Remotion di video-studio/ siap membaca timeline-data.json & render MP4."
   }
 }

@@ -1,3 +1,25 @@
+HAK CIPTA PENGEMBANGAN & MODIFIKASI (KARYA TURUNAN — KANTOR TRUELOVE)
+Hak cipta (c) 2026 Trian Tisna Athalla
+
+Seluruh fitur pengembangan tambahan, integrasi, dan modul orisinal pada repositori
+`kantor-truelove` di luar template dasar 3D merupakan hak cipta Trian Tisna Athalla (2026),
+mencakup namun tidak terbatas pada:
+- Subfolder terisolasi `video-studio/` (komposisi Remotion 9:16, 6 arsitektur layout modular
+  di `video-studio/src/architectures/`, tipografi Google Fonts, 4 gaya subtitle dinamis,
+  partikel deterministik, dan sinkronisasi dua arah Remotion Studio <-> HQ Workspace).
+- Pipeline Audio-First berbasis Whisper lokal offline (`@remotion/install-whisper-cpp`)
+  untuk transkripsi kata-per-kata dan penyelarasan otomatis 4 segmen adegan dari 1x VN.
+- Otomasi perekaman demo layar HP berbasis Playwright + konversi FFmpeg 30fps CFR
+  dengan pemotongan otomatis blank awal (`POST /api/local/video/capture-demo`).
+- Alur orkestrasi multi-agen TRUELOVE, HQ Workspace Drawer, Local API dev server
+  (`scripts/local-api.mjs` & `scripts/video-api.mjs`), ekstraksi palet warna template,
+  serta sinkronisasi live katalog read-only `TRUELOVE_WEB_PATH`.
+
+Penggunaan template dasar kantor isometrik 3D di repositori ini tetap tunduk sepenuhnya
+pada kredit dan syarat Lisensi Nonkomersial Maliki Studio 1.0 di bawah ini.
+
+===========================================================================
+
 LISENSI NONKOMERSIAL MALIKI STUDIO 1.0
 Hak cipta (c) 2026 Maliki Saputra (@malikisaputra) — https://malikisaputra.biz.id
 kredit-maliki: Template oleh Maliki Saputra (@malikisaputra) — https://malikisaputra.biz.id
