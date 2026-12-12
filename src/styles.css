@@ -2574,7 +2574,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 18% 15% 22% 10%;
+  padding: 18% 11.11% 22% 11.11%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2598,8 +2598,8 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden
 }
 .ko-ws-safezone-mock-cap {
   position: absolute;
-  left: 13.5%;
-  right: 13.5%;
+  left: 11.11%;
+  right: 11.11%;
   bottom: 18.23%;
   padding: 5px 8px;
   border-radius: 8px;
@@ -2624,20 +2624,37 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden
   left: 0;
   right: 0;
   height: 7.29%; /* 140 / 1920 */
-  background: rgba(239, 68, 68, 0.22);
+  background: rgba(239, 68, 68, 0.2);
   border-bottom: 1px dashed rgba(252, 165, 165, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.ko-ws-sz-left {
+  position: absolute;
+  left: 0;
+  top: 7.29%;
+  bottom: 17.19%;
+  width: 11.11%; /* 120 / 1080 — simetris Universal Safe Zone */
+  background: rgba(245, 158, 11, 0.16);
+  border-right: 1px dashed rgba(252, 211, 77, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ko-ws-sz-left span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
 .ko-ws-sz-right {
   position: absolute;
   right: 0;
-  top: 38%;
+  top: 7.29%;
   bottom: 17.19%;
-  width: 12.96%; /* 140 / 1080 */
-  background: rgba(245, 158, 11, 0.22);
-  border-left: 1px dashed rgba(252, 211, 77, 0.9);
+  width: 11.11%; /* 120 / 1080 — simetris Universal Safe Zone */
+  background: rgba(245, 158, 11, 0.16);
+  border-left: 1px dashed rgba(252, 211, 77, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2647,13 +2664,32 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden
   transform: rotate(180deg);
   white-space: nowrap;
 }
+.ko-ws-sz-feed45 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13.8%; /* ~265 / 1920 — batas atas crop 4:5 (1080x1350) */
+  bottom: 15.89%; /* ~305 / 1920 — batas bawah crop 4:5 (1080x1350) */
+  border-top: 1px dashed rgba(125, 211, 252, 0.88);
+  border-bottom: 1px dashed rgba(125, 211, 252, 0.88);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+}
+.ko-ws-sz-feed45 span {
+  color: rgba(186, 230, 253, 0.96);
+  background: rgba(9, 7, 12, 0.56);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
 .ko-ws-sz-capline {
   position: absolute;
-  left: 4%;
-  right: 14%;
+  left: 11.11%;
+  right: 11.11%;
   bottom: 18.23%; /* 350 / 1920 */
   border-bottom: 1px dotted rgba(230, 199, 139, 0.85);
-  text-align: left;
+  text-align: center;
   padding-bottom: 2px;
 }
 .ko-ws-sz-bottom {
@@ -2662,7 +2698,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden
   left: 0;
   right: 0;
   height: 17.19%; /* 330 / 1920 */
-  background: rgba(239, 68, 68, 0.24);
+  background: rgba(239, 68, 68, 0.22);
   border-top: 1px dashed rgba(252, 165, 165, 0.92);
   display: flex;
   align-items: center;

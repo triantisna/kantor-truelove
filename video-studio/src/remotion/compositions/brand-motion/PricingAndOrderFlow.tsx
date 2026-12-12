@@ -991,12 +991,15 @@ export const PricingAndOrderFlow: React.FC<
       <LuxuryAmbientBackdrop showBokeh vignetteStrength={0.68} />
 
       {/* =====================================================================
-          BABAK 1 (act1Start - act1End): HOOK & RINGKASAN 3 LANGKAH (SAFE ZONE)
+          BABAK 1 (act1Start - act1End): HOOK & RINGKASAN 3 LANGKAH (UNIVERSAL SAFE ZONE)
          ===================================================================== */}
       {frame < act1End + 3 && (
         <AbsoluteFill
           style={{
-            padding: "160px 148px 440px 64px",
+            paddingTop: 160,
+            paddingBottom: 440,
+            paddingLeft: 120,
+            paddingRight: 120,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -1122,13 +1125,13 @@ export const PricingAndOrderFlow: React.FC<
         frame < act2End + 24 &&
         phoneOpacity > 0.01 && (
           <AbsoluteFill style={{ zIndex: 14 }}>
-            {/* Pill Indikator Tahap Aktif di Atas (top: 154px — aman di bawah zona atas 140px) */}
+            {/* Pill Indikator Tahap Aktif di Atas (simetris 120px kiri-kanan) */}
             <div
               style={{
                 position: "absolute",
                 top: 154,
-                left: 64,
-                right: 148,
+                left: 120,
+                right: 120,
                 display: "flex",
                 justifyContent: "center",
                 opacity: 1 - phoneDimToAct3,
@@ -1150,7 +1153,7 @@ export const PricingAndOrderFlow: React.FC<
               </div>
             </div>
 
-            {/* PhoneStage25D (geser kiri -36px agar bebas dari kolom kanan 145px) */}
+            {/* PhoneStage25D (simetris rata tengah pada kanvas 1080px dengan margin 120px kiri-kanan) */}
             <div
               style={{
                 position: "absolute",
@@ -1158,8 +1161,9 @@ export const PricingAndOrderFlow: React.FC<
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
+                paddingLeft: 120,
+                paddingRight: 120,
                 paddingBottom: 150,
-                paddingRight: 72,
                 opacity: phoneOpacity,
                 transform: `translateY(${phoneY.toFixed(1)}px) scale(${phoneScale.toFixed(4)})`,
               }}
@@ -1598,11 +1602,11 @@ export const PricingAndOrderFlow: React.FC<
               </PhoneStage25D>
             </div>
 
-            {/* TapRippleCursor Mengetuk Kartu Template Pertama di Layar HP */}
+            {/* TapRippleCursor Mengetuk Kartu Template Pertama di Layar HP (HP rata tengah) */}
             <TapRippleCursor
-              fromX={640}
+              fromX={676}
               fromY={1240}
-              targetX={386}
+              targetX={418}
               targetY={742}
               moveStartFrame={Math.max(act2Start, sub1TapFrame - 20)}
               tapFrame={sub1TapFrame}
@@ -1620,7 +1624,10 @@ export const PricingAndOrderFlow: React.FC<
         screen3AOpacity > 0.01 && (
           <AbsoluteFill
             style={{
-              padding: "156px 148px 450px 58px",
+              paddingTop: 156,
+              paddingBottom: 450,
+              paddingLeft: 120,
+              paddingRight: 120,
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -1890,11 +1897,11 @@ export const PricingAndOrderFlow: React.FC<
               );
             })()}
 
-            {/* TapRippleCursor Mengetuk Kartu Best Seller Paket Murah */}
+            {/* TapRippleCursor Mengetuk Kartu Best Seller Paket Murah (rata tengah) */}
             <TapRippleCursor
-              fromX={700}
+              fromX={740}
               fromY={1380}
-              targetX={480}
+              targetX={540}
               targetY={1145}
               moveStartFrame={Math.max(act3Start, tapMurahFrame - 20)}
               tapFrame={tapMurahFrame}
@@ -1912,7 +1919,10 @@ export const PricingAndOrderFlow: React.FC<
         screen3BOpacity > 0.01 && (
           <AbsoluteFill
             style={{
-              padding: "160px 148px 450px 58px",
+              paddingTop: 160,
+              paddingBottom: 450,
+              paddingLeft: 120,
+              paddingRight: 120,
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -2061,7 +2071,10 @@ export const PricingAndOrderFlow: React.FC<
           style={{
             alignItems: "center",
             justifyContent: "center",
-            padding: "152px 148px 440px 64px",
+            paddingTop: 152,
+            paddingBottom: 440,
+            paddingLeft: 120,
+            paddingRight: 120,
             textAlign: "center",
             zIndex: 24,
           }}

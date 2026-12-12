@@ -1809,17 +1809,19 @@ export default function VideoStudioTab({ templates, outputs, onNotify, handoff, 
                 </button>
               </div>
 
-              {/* PREVIEW 9:16 + OVERLAY SAFE ZONE TIKTOK/REELS (KHUSUS PREVIEW HTML — TIDAK PERNAH IKUT TER-RENDER KE MP4) */}
+              {/* PREVIEW 9:16 + UNIVERSAL SAFE ZONE OVERLAY (KHUSUS PREVIEW HTML — TIDAK PERNAH IKUT TER-RENDER KE MP4) */}
               <div className="ko-ws-video-player ko-ws-safezone-wrap">
                 <div className="ko-ws-card-top">
-                  <strong>Preview 9:16 &amp; Safe Zone</strong>
+                  <strong>Preview 9:16 &amp; Universal Safe Zone</strong>
                   <div className="ko-ws-safezone-head-actions">
                     <button
                       type="button"
                       className={`ko-ws-quick-chip${showSafeZoneOverlay ? ' is-active' : ''}`}
                       onClick={() => setShowSafeZoneOverlay((v) => !v)}
                     >
-                      {showSafeZoneOverlay ? '🛡 Safe Zone (TikTok/Reels): ON' : '🛡 Safe Zone (TikTok/Reels): OFF'}
+                      {showSafeZoneOverlay
+                        ? '🛡 Universal Safe Zone (9:16 + 4:5): ON'
+                        : '🛡 Universal Safe Zone (9:16 + 4:5): OFF'}
                     </button>
                     {activeVideoUrl && (
                       <a
@@ -1833,7 +1835,7 @@ export default function VideoStudioTab({ templates, outputs, onNotify, handoff, 
                   </div>
                 </div>
                 <small className="ko-ws-hint">
-                  Overlay panduan di bawah hanya tampil di preview Studio Video dan <b>100% tidak ikut ter-render</b> ke file <code>.mp4</code>.
+                  Margin kiri-kanan simetris <b>120px</b> (Reels, WA Status, TikTok) + bingkai tengah <b>4:5 IG Feed</b>. Hanya overlay preview HTML &amp; <b>100% tidak ikut ter-render</b> ke <code>.mp4</code>.
                 </small>
 
                 <div className="ko-ws-safezone-stage">
@@ -1856,8 +1858,14 @@ export default function VideoStudioTab({ templates, outputs, onNotify, handoff, 
                       <div className="ko-ws-sz-top">
                         <span>Status Bar &amp; Search · 140px</span>
                       </div>
+                      <div className="ko-ws-sz-left">
+                        <span>Margin Kiri · 120px</span>
+                      </div>
                       <div className="ko-ws-sz-right">
-                        <span>Profile · Like · Comment · Share (140px)</span>
+                        <span>Margin Kanan / Aksi · 120px</span>
+                      </div>
+                      <div className="ko-ws-sz-feed45">
+                        <span>4:5 IG Feed · 1080×1350</span>
                       </div>
                       <div className="ko-ws-sz-capline">
                         <span>▲ EditorialCaptionBar (350px)</span>
